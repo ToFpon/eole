@@ -185,7 +185,7 @@ dpkg-buildpackage, lintian sans remarque, appstreamcli validate (note pédante),
 
 ## Feuille de route
 
-1. FAIT (1.0.0, à publier sur « on publie » ; 1.0.0 d'emblée, choix de Tof : code mûri dans Euryclée 0.3 à 0.10) : l'aspirateur d'Euryclée en application à part — reprise des
+1. FAIT et publié en 1.0.0 (1.0.0 d'emblée, choix de Tof : code mûri dans Euryclée 0.3 à 0.10) : l'aspirateur d'Euryclée en application à part — reprise des
    réglages d'Euryclée, arrière-plan, notifications, D-Bus pour Mentor, modèles extensibles, traductions, paquet,
    site, README.
 2. Ensuite : d'autres modèles, un par un, avec leurs propriétaires.
