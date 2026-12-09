@@ -1,0 +1,31 @@
+<svg width="128" height="128" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7cc4f2"/><stop offset="1" stop-color="#2f6fb8"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9dee5"/>
+    </linearGradient>
+    <linearGradient id="top" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f4f6f9"/><stop offset="1" stop-color="#c9d0da"/>
+    </linearGradient>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#0b2a4d" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+  <rect x="8" y="8" width="112" height="112" rx="26" fill="url(#sky)"/>
+  <!-- vent d'Éole -->
+  <g fill="none" stroke="#ffffff" stroke-linecap="round" opacity="0.9">
+    <path d="M20 40 H70 a10 10 0 1 0 -10 -10" stroke-width="6"/>
+    <path d="M14 56 H86 a12 12 0 1 1 -12 12" stroke-width="6" opacity="0.75"/>
+    <path d="M24 26 H46" stroke-width="4" opacity="0.6"/>
+  </g>
+  <!-- aspirateur robot -->
+  <g filter="url(#sh)">
+    <ellipse cx="74" cy="92" rx="34" ry="14" fill="#9aa4b1"/>
+    <ellipse cx="74" cy="86" rx="34" ry="14" fill="url(#body)"/>
+    <ellipse cx="74" cy="82" rx="11" ry="4.5" fill="url(#top)" stroke="#aab3bf" stroke-width="1.5"/>
+    <path d="M44 92 a30 11 0 0 0 60 0" fill="none" stroke="#b9c2cd" stroke-width="2.5"/>
+    <circle cx="74" cy="94" r="2.6" fill="#3db6f2"/>
+  </g>
+</svg>

@@ -1,0 +1,17 @@
+/* Mise en page seulement : les couleurs viennent du thème. Exceptions voulues, dans la carte (cairo) : couleurs des
+   pièces, tracé rouge, zones vert fluo, murs rouges (ui/vacuum_map.py). */
+
+/* icône couleur de l'aspirateur : hors ligne → grisée et effacée */
+.eole-art {
+  transition: filter 200ms ease-out, opacity 200ms ease-out;
+}
+
+.eole-art.offline {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+
+.eole-small-pill {
+  padding: 4px 14px;
+  min-height: 0;
+}

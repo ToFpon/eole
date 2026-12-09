@@ -1,0 +1,5 @@
+debian/bin/eole usr/bin
+data/io.github.eole.Eole.desktop usr/share/applications
+data/io.github.eole.Eole.metainfo.xml usr/share/metainfo
+data/icons/hicolor/scalable/apps/io.github.eole.Eole.svg usr/share/icons/hicolor/scalable/apps
+data/icons/hicolor/symbolic/apps/io.github.eole.Eole-symbolic.svg usr/share/icons/hicolor/symbolic/apps

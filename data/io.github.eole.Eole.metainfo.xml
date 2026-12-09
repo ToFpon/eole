@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.eole.Eole</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Éole</name>
+  <summary>Your Xiaomi robot vacuum, controlled locally</summary>
+  <developer id="io.github.tofpon">
+    <name>Tof</name>
+  </developer>
+  <description>
+    <p>Éole controls a Xiaomi robot vacuum over your local network, with its token: no cloud for the commands.
+      Its map comes from your Xiaomi account, only when you ask for it, and is kept on your computer.</p>
+    <ul>
+      <li>State, battery, clean, pause, back to the dock, locate; suction, mop, child lock, voice volume</li>
+      <li>Dock: empty the dust bin, wash and dry the mop, and stop them</li>
+      <li>Map with its rooms: clean chosen rooms or drawn zones, per-room settings saved in the vacuum</li>
+      <li>Live position and cleaning path while it cleans</li>
+      <li>Map editor: rename, merge and split rooms; virtual walls, no-go and no-mop zones</li>
+      <li>Runs in the background with an icon in the top bar; notifications; voice commands with Mentor</li>
+    </ul>
+    <p>Supported: Xiaomi Robot Vacuum X20+ (xiaomi.vacuum.c102gl). Other models can be added one by one by their
+      owners.</p>
+  </description>
+  <launchable type="desktop-id">io.github.eole.Eole.desktop</launchable>
+  <url type="homepage">https://github.com/ToFpon/Eole</url>
+  <url type="bugtracker">https://github.com/ToFpon/Eole/issues</url>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-12-09">
+      <description>
+        <p>First version: the robot vacuum of Euryclée, now its own application.</p>
+      </description>
+    </release>
+  </releases>
+</component>

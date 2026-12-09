@@ -1,0 +1,30 @@
+Source: eole
+Section: utils
+Priority: optional
+Maintainer: Tof <nourpon@gmail.com>
+Build-Depends: debhelper-compat (= 13), dh-python, python3:any
+Standards-Version: 4.6.2
+Homepage: https://github.com/ToFpon/Eole
+Vcs-Browser: https://github.com/ToFpon/Eole
+Vcs-Git: https://github.com/ToFpon/Eole.git
+Rules-Requires-Root: no
+
+Package: eole
+Architecture: all
+Depends: ${misc:Depends}, ${python3:Depends}, python3 (>= 3.10), python3-gi,
+ gir1.2-gtk-4.0 (>= 4.14), gir1.2-adw-1 (>= 1.5), gir1.2-glib-2.0,
+ python3-gi-cairo, python3-cryptography
+Recommends: gnome-shell-extension-appindicator
+Description: Xiaomi robot vacuum, controlled locally, for GNOME
+ Éole controls a Xiaomi robot vacuum over the local network with its token:
+ state, battery, clean, pause, back to the dock, locate, suction, mop, child
+ lock, voice volume, and the dock actions (empty, wash and dry the mop).
+ .
+ Its map comes from the Xiaomi account, only on request, and is kept on the
+ computer: clean chosen rooms or drawn zones, per-room settings, live position
+ and cleaning path, map editor (rename, merge, split rooms; virtual walls,
+ no-go and no-mop zones).
+ .
+ It can run in the background with an icon in the top bar, sends
+ notifications, and answers the voice commands of Mentor.
+ Supported: Xiaomi Robot Vacuum X20+ (xiaomi.vacuum.c102gl).

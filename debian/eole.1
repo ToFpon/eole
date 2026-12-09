@@ -1,0 +1,30 @@
+.TH EOLE 1 "December 2026" "Éole 0.1.0" "User Commands"
+.SH NAME
+eole \- Xiaomi robot vacuum, controlled locally (Éole)
+.SH SYNOPSIS
+.B eole
+[\fB\-\-background\fR]
+.SH DESCRIPTION
+Éole controls a Xiaomi robot vacuum over the local network with its token
+(miIO protocol), and shows its map, fetched from the Xiaomi account only on
+request: clean chosen rooms or zones, per-room settings, live cleaning path,
+map editor, virtual walls and no-go zones.
+.SH OPTIONS
+.TP
+.B \-b, \-\-background
+Start without a window, with an icon in the top bar (used at login).
+.TP
+.B \-\-version
+Print the version and exit.
+.SH FILES
+.TP
+.I ~/.config/eole/xiaomi.json
+Vacuums (address and token: a secret, private file).
+.TP
+.I ~/.config/eole/xiaomi-cloud.json
+Session of the Xiaomi account (never the password).
+.TP
+.I ~/.local/share/eole/maps/
+Saved maps.
+.SH HOMEPAGE
+https://github.com/ToFpon/Eole

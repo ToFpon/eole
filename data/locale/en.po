@@ -1,0 +1,991 @@
+# Éole — en
+msgid ""
+msgstr ""
+"Project-Id-Version: Eole\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: eole/app.py:33
+msgid "Démarrer sans fenêtre, dans la barre du haut"
+msgstr "Start without a window, in the top bar"
+
+#: eole/app.py:168 eole/control.py:105 eole/control.py:117
+#: eole/ui/preferences.py:95
+msgid "Aucun aspirateur"
+msgstr "No vacuum"
+
+#: eole/app.py:202
+msgid "Carte et protocole"
+msgstr "Map and protocol"
+
+#: eole/app.py:205
+msgid "Remerciements"
+msgstr "Thanks"
+
+#: eole/app.py:200
+msgid "Votre aspirateur robot Xiaomi, piloté en local, avec sa carte"
+msgstr "Your Xiaomi robot vacuum, controlled locally, with its map"
+
+#: eole/app.py:179
+msgid "Afficher Éole"
+msgstr "Show Éole"
+
+#: eole/app.py:180 eole/ui/window.py:48
+msgid "Quitter"
+msgstr "Quit"
+
+#: eole/app.py:177 eole/ui/vacuum.py:73
+msgid "Nettoyer"
+msgstr "Clean"
+
+#: eole/app.py:178 eole/ui/vacuum.py:26 eole/ui/vacuum.py:75
+msgid "Retour à la base"
+msgstr "Returning to dock"
+
+#: eole/control.py:121
+msgid "Pas encore de carte : ouvrez Éole et actualisez la carte"
+msgstr "No map yet: open Éole and refresh the map"
+
+#: eole/control.py:135
+msgid "« {0} » : nettoyage de {1}"
+msgstr "“{0}”: cleaning {1}"
+
+#: eole/control.py:107
+msgid "Action inconnue : « {0} »"
+msgstr "Unknown action: “{0}”"
+
+#: eole/control.py:128
+msgid "Pièce inconnue : {0}"
+msgstr "Unknown room: {0}"
+
+#: eole/control.py:105 eole/control.py:117
+msgid "Aspirateur inconnu : « {0} »"
+msgstr "Unknown vacuum: “{0}”"
+
+#: eole/control.py:109
+msgid "« {0} » : nettoyage lancé"
+msgstr "“{0}”: cleaning started"
+
+#: eole/control.py:109
+msgid "« {0} » : en pause"
+msgstr "“{0}”: paused"
+
+#: eole/control.py:110
+msgid "« {0} » : retour à la base"
+msgstr "“{0}”: back to the dock"
+
+#: eole/control.py:110
+msgid "« {0} » : où es-tu ?"
+msgstr "“{0}”: where are you?"
+
+#: eole/features.py:28
+msgid "Arrière-plan"
+msgstr "Background"
+
+#: eole/features.py:29
+msgid ""
+"Fermer la fenêtre laisse Éole dans la barre du haut : l'état de "
+"l'aspirateur, les commandes de Mentor (l'assistant vocal) et les "
+"notifications continuent"
+msgstr ""
+"Closing the window keeps Éole in the top bar: the vacuum state, Mentor's "
+"commands (the voice assistant) and notifications go on"
+
+#: eole/features.py:32
+msgid "Notifications"
+msgstr "Notifications"
+
+#: eole/features.py:33
+msgid ""
+"Prévenir quand un nettoyage est fini ou que l'aspirateur signale une erreur, "
+"si la fenêtre n'est pas au premier plan"
+msgstr ""
+"Tell when a cleaning is finished or the vacuum reports an error, when the "
+"window is not in front"
+
+#: eole/ui/preferences.py:46
+msgid "Style"
+msgstr "Style"
+
+#: eole/ui/preferences.py:36 eole/ui/window.py:46
+msgid "Préférences"
+msgstr "Preferences"
+
+#: eole/ui/preferences.py:44
+msgid "Général"
+msgstr "General"
+
+#: eole/ui/preferences.py:45
+msgid "Apparence"
+msgstr "Appearance"
+
+#: eole/ui/preferences.py:46 eole/ui/preferences.py:51
+msgid "Comme le système"
+msgstr "Follow system"
+
+#: eole/ui/preferences.py:46
+msgid "Clair"
+msgstr "Light"
+
+#: eole/ui/preferences.py:46
+msgid "Sombre"
+msgstr "Dark"
+
+#: eole/ui/preferences.py:51
+msgid "Langue"
+msgstr "Language"
+
+#: eole/ui/preferences.py:52
+msgid "Appliquée au prochain démarrage"
+msgstr "Applied at next start"
+
+#: eole/ui/preferences.py:54
+msgid "Démarrage"
+msgstr "Startup"
+
+#: eole/ui/preferences.py:56
+msgid "Lancer à l'ouverture de session"
+msgstr "Start when you log in"
+
+#: eole/ui/preferences.py:57
+msgid ""
+"Sans fenêtre, avec son icône dans la barre du haut : les notifications "
+"arrivent et Mentor peut lancer l'aspirateur"
+msgstr ""
+"Without a window, with its icon in the top bar: notifications arrive and "
+"Mentor can start the vacuum"
+
+#: eole/ui/preferences.py:66
+msgid "Aspirateurs"
+msgstr "Vacuums"
+
+#: eole/ui/preferences.py:68
+msgid "Aspirateurs Xiaomi"
+msgstr "Xiaomi vacuums"
+
+#: eole/ui/preferences.py:71
+msgid "Ajouter…"
+msgstr "Add…"
+
+#: eole/ui/preferences.py:115
+msgid "Fonctionnalités"
+msgstr "Features"
+
+#: eole/ui/preferences.py:117
+msgid ""
+"Chaque fonctionnalité s'active ou se coupe tout de suite, sans redémarrer "
+"Éole"
+msgstr "Each feature turns on or off right away, without restarting Éole"
+
+#: eole/ui/preferences.py:89 eole/ui/vacuum_map.py:1194
+msgid "Retirer"
+msgstr "Remove"
+
+#: eole/ui/preferences.py:69
+msgid "En local, avec le token de l'aspirateur. Pris en charge : {models}."
+msgstr "Locally, with the vacuum's token. Supported: {models}."
+
+#: eole/ui/vacuum.py:35
+msgid "Silencieux"
+msgstr "Quiet"
+
+#: eole/ui/vacuum.py:35
+msgid "Standard"
+msgstr "Standard"
+
+#: eole/ui/vacuum.py:35
+msgid "Fort"
+msgstr "Loud"
+
+#: eole/ui/vacuum.py:35
+msgid "Turbo"
+msgstr "Turbo"
+
+#: eole/ui/vacuum.py:39
+msgid "Faible"
+msgstr "Low"
+
+#: eole/ui/vacuum.py:39
+msgid "Moyen"
+msgstr "Medium"
+
+#: eole/ui/vacuum.py:39
+msgid "Élevé"
+msgstr "High"
+
+#: eole/ui/vacuum.py:31 eole/ui/vacuum.py:180
+msgid "Pas encore de nouvelles"
+msgstr "No news yet"
+
+#: eole/ui/vacuum.py:47
+msgid "{h} h {m:02d}"
+msgstr "{h} h {m:02d}"
+
+#: eole/ui/vacuum.py:91 eole/ui/vacuum_map.py:38 eole/ui/vacuum_map.py:677
+#: eole/ui/vacuum_map.py:748
+msgid "Aspiration"
+msgstr "Suction"
+
+#: eole/ui/vacuum.py:95
+msgid "Débit d'eau de la serpillière"
+msgstr "Mop water flow"
+
+#: eole/ui/vacuum.py:178 eole/ui/vacuum.py:193
+msgid "Injoignable"
+msgstr "Unreachable"
+
+#: eole/ui/vacuum.py:26
+msgid "Aspire"
+msgstr "Vacuuming"
+
+#: eole/ui/vacuum.py:26
+msgid "En attente"
+msgstr "Idle"
+
+#: eole/ui/vacuum.py:26
+msgid "En pause"
+msgstr "Paused"
+
+#: eole/ui/vacuum.py:26
+msgid "Erreur"
+msgstr "Error"
+
+#: eole/ui/vacuum.py:27
+msgid "En charge"
+msgstr "Charging"
+
+#: eole/ui/vacuum.py:27
+msgid "Lave le sol"
+msgstr "Mopping"
+
+#: eole/ui/vacuum.py:27
+msgid "Sèche la serpillière"
+msgstr "Drying the mop"
+
+#: eole/ui/vacuum.py:27
+msgid "Lave la serpillière"
+msgstr "Washing the mop"
+
+#: eole/ui/vacuum.py:28
+msgid "Va laver la serpillière"
+msgstr "Going to wash the mop"
+
+#: eole/ui/vacuum.py:28
+msgid "Cartographie"
+msgstr "Mapping"
+
+#: eole/ui/vacuum.py:28
+msgid "Aspire et lave"
+msgstr "Vacuuming and mopping"
+
+#: eole/ui/vacuum.py:29
+msgid "Chargé"
+msgstr "Charged"
+
+#: eole/ui/vacuum.py:29
+msgid "Mise à jour"
+msgstr "Updating"
+
+#: eole/ui/vacuum.py:29
+msgid "Vérifie l'eau"
+msgstr "Checking water"
+
+#: eole/ui/vacuum.py:29
+msgid "Lavage en pause"
+msgstr "Mop washing paused"
+
+#: eole/ui/vacuum.py:30
+msgid "Vide le bac"
+msgstr "Emptying the bin"
+
+#: eole/ui/vacuum.py:30
+msgid "Nettoyage à distance"
+msgstr "Remote cleaning"
+
+#: eole/ui/vacuum.py:46
+msgid "{n} min"
+msgstr "{n} min"
+
+#: eole/ui/vacuum.py:74
+msgid "Pause"
+msgstr "Pause"
+
+#: eole/ui/vacuum.py:76
+msgid "Localiser"
+msgstr "Locate"
+
+#: eole/ui/vacuum.py:90
+msgid "Réglages"
+msgstr "Settings"
+
+#: eole/ui/vacuum.py:99
+msgid "Verrouillage enfant"
+msgstr "Child lock"
+
+#: eole/ui/vacuum.py:100
+msgid "Les boutons de l'aspirateur ne répondent plus"
+msgstr "The vacuum's buttons no longer respond"
+
+#: eole/ui/vacuum.py:106
+msgid "Volume de la voix"
+msgstr "Voice volume"
+
+#: eole/ui/vacuum.py:118
+msgid "Station"
+msgstr "Dock"
+
+#: eole/ui/vacuum.py:120
+msgid "Vider le bac à poussière"
+msgstr "Empty the dust bin"
+
+#: eole/ui/vacuum.py:120
+msgid "Laver la serpillière"
+msgstr "Wash the mop"
+
+#: eole/ui/vacuum.py:121
+msgid "Sécher la serpillière"
+msgstr "Dry the mop"
+
+#: eole/ui/vacuum.py:133
+msgid "Entretien"
+msgstr "Maintenance"
+
+#: eole/ui/vacuum.py:133
+msgid "Durée de vie restante des pièces"
+msgstr "Remaining life of the parts"
+
+#: eole/ui/vacuum.py:135
+msgid "Brosse principale"
+msgstr "Main brush"
+
+#: eole/ui/vacuum.py:135
+msgid "Brosse latérale"
+msgstr "Side brush"
+
+#: eole/ui/vacuum.py:136
+msgid "Filtre"
+msgstr "Filter"
+
+#: eole/ui/vacuum.py:136
+msgid "Serpillière"
+msgstr "Mop"
+
+#: eole/ui/vacuum.py:148
+msgid "Nettoyages"
+msgstr "Cleanings"
+
+#: eole/ui/vacuum.py:149
+msgid "Dernier nettoyage"
+msgstr "Last cleaning"
+
+#: eole/ui/vacuum.py:153
+msgid "Depuis la mise en service"
+msgstr "Since first use"
+
+#: eole/ui/vacuum.py:349
+msgid "Ajouter un aspirateur Xiaomi"
+msgstr "Add a Xiaomi vacuum"
+
+#: eole/ui/vacuum.py:353 eole/ui/vacuum_map.py:459 eole/ui/vacuum_map.py:1069
+#: eole/ui/vacuum_map.py:1087
+msgid "Annuler"
+msgstr "Cancel"
+
+#: eole/ui/vacuum.py:356
+msgid "Ajouter"
+msgstr "Add"
+
+#: eole/ui/vacuum.py:363
+msgid ""
+"Le token se récupère une fois avec votre compte Xiaomi, par exemple avec « "
+"Xiaomi Cloud Tokens Extractor ». Ensuite, tout passe en local. Donnez à "
+"l'aspirateur une adresse IP fixe dans votre box."
+msgstr ""
+"Get the token once with your Xiaomi account, for example with “Xiaomi Cloud "
+"Tokens Extractor”. After that, everything stays local. Give the vacuum a "
+"fixed IP address in your router."
+
+#: eole/ui/vacuum.py:366
+msgid "Coller la sortie de l'extracteur"
+msgstr "Paste the extractor's output"
+
+#: eole/ui/vacuum.py:367
+msgid "Les lignes NAME, IP, TOKEN et MODEL remplissent les champs"
+msgstr "The NAME, IP, TOKEN and MODEL lines fill in the fields"
+
+#: eole/ui/vacuum.py:369
+msgid "Coller"
+msgstr "Paste"
+
+#: eole/ui/vacuum.py:374
+msgid "Nom"
+msgstr "Name"
+
+#: eole/ui/vacuum.py:375
+msgid "Adresse IP"
+msgstr "IP address"
+
+#: eole/ui/vacuum.py:376
+msgid "Token (32 caractères)"
+msgstr "Token (32 characters)"
+
+#: eole/ui/vacuum.py:377
+msgid "Modèle"
+msgstr "Model"
+
+#: eole/ui/vacuum.py:401
+msgid "Aucune ligne NAME, IP, TOKEN ou MODEL dans le presse-papiers"
+msgstr "No NAME, IP, TOKEN or MODEL line in the clipboard"
+
+#: eole/ui/vacuum.py:31
+msgid "État {code}"
+msgstr "State {code}"
+
+#: eole/ui/vacuum.py:123 eole/ui/vacuum.py:213
+msgid "Lancer"
+msgstr "Run"
+
+#: eole/ui/vacuum.py:194
+msgid "Le token est refusé : récupérez-le de nouveau"
+msgstr "The token is refused: get it again"
+
+#: eole/ui/vacuum.py:309
+msgid "Nettoyage des pièces lancé"
+msgstr "Room cleaning started"
+
+#: eole/ui/vacuum.py:422
+msgid "Donnez-lui un nom"
+msgstr "Give it a name"
+
+#: eole/ui/vacuum.py:423
+msgid "Adresse IP invalide (par exemple 192.168.0.40)"
+msgstr "Invalid IP address (for example 192.168.0.40)"
+
+#: eole/ui/vacuum.py:424
+msgid "Le token fait 32 caractères (chiffres et lettres de a à f)"
+msgstr "The token is 32 characters long (digits and letters a to f)"
+
+#: eole/ui/vacuum.py:203 eole/ui/window.py:110
+msgid "Erreur n° {n}"
+msgstr "Error no. {n}"
+
+#: eole/ui/vacuum.py:306
+msgid "« {name} » n'a pas répondu à la commande"
+msgstr "“{name}” did not respond to the command"
+
+#: eole/ui/vacuum.py:311
+msgid "Nettoyage des zones lancé"
+msgstr "Zone cleaning started"
+
+#: eole/ui/vacuum.py:195
+msgid "Vérifiez qu'il est allumé et que son adresse ({ip}) n'a pas changé"
+msgstr "Check that it is on and that its address ({ip}) has not changed"
+
+#: eole/ui/vacuum.py:206
+msgid "Batterie {pct} %"
+msgstr "Battery {pct} %"
+
+#: eole/ui/vacuum.py:213
+msgid "Arrêter"
+msgstr "Stop"
+
+#: eole/ui/vacuum.py:213
+msgid "Reprendre"
+msgstr "Resume"
+
+#: eole/ui/vacuum.py:313
+msgid "Réglages des pièces enregistrés dans l'aspirateur"
+msgstr "Room settings saved in the vacuum"
+
+#: eole/ui/vacuum.py:425
+msgid ""
+"Modèle « {model} » pas encore pris en charge. Pris en charge : {models}. "
+"Pour ajouter le vôtre, ouvrez une demande sur GitHub (ToFpon/Eole)"
+msgstr ""
+"Model “{model}” is not supported yet. Supported: {models}. To add yours, "
+"open an issue on GitHub (ToFpon/Eole)"
+
+#: eole/ui/vacuum.py:240
+msgid "{n} nettoyage"
+msgid_plural "{n} nettoyages"
+msgstr[0] "{n} cleaning"
+msgstr[1] "{n} cleanings"
+
+#: eole/ui/vacuum_map.py:38
+msgid "Lavage"
+msgstr "Mopping"
+
+#: eole/ui/vacuum_map.py:38
+msgid "Aspiration et lavage"
+msgstr "Vacuuming and mopping"
+
+#: eole/ui/vacuum_map.py:474
+msgid "Serveur"
+msgstr "Server"
+
+#: eole/ui/vacuum_map.py:569 eole/ui/vacuum_map.py:559
+msgid "Valider"
+msgstr "Confirm"
+
+#: eole/ui/vacuum_map.py:680 eole/ui/vacuum_map.py:755
+msgid "Passages"
+msgstr "Passes"
+
+#: eole/ui/vacuum_map.py:1086
+msgid ""
+"Les deux pièces n'en feront plus qu'une. Pour revenir en arrière, il faudra "
+"la diviser de nouveau."
+msgstr ""
+"The two rooms will become one. To undo it, you will have to split it again."
+
+#: eole/ui/vacuum_map.py:1100
+msgid ""
+"La pièce sera coupée en deux le long de la ligne tracée ; la nouvelle pièce "
+"recevra un nom par défaut."
+msgstr ""
+"The room will be cut in two along the drawn line; the new room gets a "
+"default name."
+
+#: eole/ui/vacuum_map.py:1282
+msgid "Carte à jour, sauvegardée"
+msgstr "Map updated and backed up"
+
+#: eole/ui/vacuum_map.py:1288
+msgid "Déconnecté du compte Xiaomi (les cartes sauvegardées restent)"
+msgstr "Signed out of the Xiaomi account (backed-up maps stay)"
+
+#: eole/ui/vacuum_map.py:34 eole/ui/vacuum_map.py:31
+msgid "Pièce {n}"
+msgstr "Room {n}"
+
+#: eole/ui/vacuum_map.py:42
+msgid "Niveau {n}"
+msgstr "Level {n}"
+
+#: eole/ui/vacuum_map.py:455
+msgid "Compte Xiaomi"
+msgstr "Xiaomi account"
+
+#: eole/ui/vacuum_map.py:462
+msgid "Se connecter"
+msgstr "Sign in"
+
+#: eole/ui/vacuum_map.py:469
+msgid ""
+"Seulement pour la carte : l'aspirateur ne la donne pas en local. Le mot de "
+"passe n'est jamais gardé ; Éole garde une clé de session dans un fichier "
+"privé."
+msgstr ""
+"Only for the map: the vacuum does not give it locally. The password is never "
+"kept; Éole keeps a session key in a private file."
+
+#: eole/ui/vacuum_map.py:472
+msgid "Courriel, téléphone ou identifiant Xiaomi"
+msgstr "Xiaomi email, phone or ID"
+
+#: eole/ui/vacuum_map.py:473
+msgid "Mot de passe"
+msgstr "Password"
+
+#: eole/ui/vacuum_map.py:481
+msgid "Code"
+msgstr "Code"
+
+#: eole/ui/vacuum_map.py:508
+msgid "Compte ou mot de passe refusé"
+msgstr "Account or password refused"
+
+#: eole/ui/vacuum_map.py:601
+msgid "Carte et pièces"
+msgstr "Map and rooms"
+
+#: eole/ui/vacuum_map.py:606
+msgid "Actualiser la carte (compte Xiaomi)"
+msgstr "Refresh the map (Xiaomi account)"
+
+#: eole/ui/vacuum_map.py:609
+msgid "Plus"
+msgstr "More"
+
+#: eole/ui/vacuum_map.py:612
+msgid "Ouvrir le dossier des sauvegardes"
+msgstr "Open the backups folder"
+
+#: eole/ui/vacuum_map.py:613
+msgid "Se déconnecter du compte Xiaomi"
+msgstr "Sign out of the Xiaomi account"
+
+#: eole/ui/vacuum_map.py:622
+msgid "Afficher la carte et nettoyer pièce par pièce"
+msgstr "Show the map and clean room by room"
+
+#: eole/ui/vacuum_map.py:623
+msgid ""
+"L'aspirateur ne donne sa carte que par votre compte Xiaomi ; ensuite, le "
+"nettoyage des pièces passe en local"
+msgstr ""
+"The vacuum only gives its map through your Xiaomi account; room cleaning "
+"then works locally"
+
+#: eole/ui/vacuum_map.py:625
+msgid "Se connecter…"
+msgstr "Sign in…"
+
+#: eole/ui/vacuum_map.py:637
+msgid "Zoomer (molette)"
+msgstr "Zoom in (mouse wheel)"
+
+#: eole/ui/vacuum_map.py:638
+msgid "Dézoomer"
+msgstr "Zoom out"
+
+#: eole/ui/vacuum_map.py:639
+msgid "Carte entière"
+msgstr "Whole map"
+
+#: eole/ui/vacuum_map.py:647 eole/ui/vacuum_map.py:664
+msgid "Pièces"
+msgstr "Rooms"
+
+#: eole/ui/vacuum_map.py:648 eole/ui/vacuum_map.py:671
+msgid "Zones"
+msgstr "Zones"
+
+#: eole/ui/vacuum_map.py:649
+msgid "Modifier"
+msgstr "Edit"
+
+#: eole/ui/vacuum_map.py:650
+msgid "Renommer, fusionner ou diviser les pièces"
+msgstr "Rename, merge or split rooms"
+
+#: eole/ui/vacuum_map.py:651
+msgid "Interdits"
+msgstr "No-go"
+
+#: eole/ui/vacuum_map.py:652 eole/ui/vacuum_map.py:1114
+msgid "Murs virtuels et zones interdites"
+msgstr "Virtual walls and no-go zones"
+
+#: eole/ui/vacuum_map.py:664
+msgid "Cochez les pièces à nettoyer, ou cliquez dessus sur la carte"
+msgstr "Tick the rooms to clean, or click them on the map"
+
+#: eole/ui/vacuum_map.py:673
+msgid "Tout effacer"
+msgstr "Clear all"
+
+#: eole/ui/vacuum_map.py:685 eole/ui/vacuum_map.py:820
+msgid "Nettoyer les pièces choisies"
+msgstr "Clean the chosen rooms"
+
+#: eole/ui/vacuum_map.py:745
+msgid "Mode"
+msgstr "Mode"
+
+#: eole/ui/vacuum_map.py:751
+msgid "Sortie d'eau pour le lavage"
+msgstr "Water output for mopping"
+
+#: eole/ui/vacuum_map.py:816
+msgid "Nettoyer les zones"
+msgstr "Clean the zones"
+
+#: eole/ui/vacuum_map.py:1001
+msgid "Modifier la carte"
+msgstr "Edit the map"
+
+#: eole/ui/vacuum_map.py:1002
+msgid ""
+"Cliquez sur une pièce pour la choisir ; pour la diviser, tracez une ligne "
+"qui la traverse. Les changements sont enregistrés dans l'aspirateur : Xiaomi "
+"Home les voit aussi."
+msgstr ""
+"Click a room to choose it; to split it, draw a line across it. Changes are "
+"saved in the vacuum: Xiaomi Home sees them too."
+
+#: eole/ui/vacuum_map.py:1006
+msgid "Renommer…"
+msgstr "Rename…"
+
+#: eole/ui/vacuum_map.py:1010
+msgid "Fusionner avec"
+msgstr "Merge with"
+
+#: eole/ui/vacuum_map.py:1011
+msgid "Fusionner…"
+msgstr "Merge…"
+
+#: eole/ui/vacuum_map.py:1016 eole/ui/vacuum_map.py:1102
+msgid "Diviser"
+msgstr "Split"
+
+#: eole/ui/vacuum_map.py:1017
+msgid "Diviser…"
+msgstr "Split…"
+
+#: eole/ui/vacuum_map.py:1034
+msgid "Aucune pièce choisie"
+msgstr "No room chosen"
+
+#: eole/ui/vacuum_map.py:1035
+msgid "Cliquez sur une pièce de la carte"
+msgstr "Click a room on the map"
+
+#: eole/ui/vacuum_map.py:1050
+msgid "Ligne tracée : elle coupera la pièce en deux"
+msgstr "Line drawn: it will cut the room in two"
+
+#: eole/ui/vacuum_map.py:1051
+msgid "Tracez une ligne qui traverse la pièce, en glissant sur la carte"
+msgstr "Draw a line across the room by dragging on the map"
+
+#: eole/ui/vacuum_map.py:1115
+msgid ""
+"Le robot ne franchit pas un mur virtuel et n'entre pas dans une zone "
+"interdite ; une zone sans lavage est seulement aspirée. Choisissez quoi "
+"tracer, puis glissez sur la carte."
+msgstr ""
+"The robot never crosses a virtual wall or enters a no-go zone; a no-mop zone "
+"is only vacuumed. Choose what to draw, then drag on the map."
+
+#: eole/ui/vacuum_map.py:1120
+msgid "Mur"
+msgstr "Wall"
+
+#: eole/ui/vacuum_map.py:1120
+msgid "Zone interdite"
+msgstr "No-go zone"
+
+#: eole/ui/vacuum_map.py:1120
+msgid "Sans lavage"
+msgstr "No mop"
+
+#: eole/ui/vacuum_map.py:1128
+msgid "Aucun mur virtuel ni zone interdite"
+msgstr "No virtual wall or no-go zone"
+
+#: eole/ui/vacuum_map.py:1132
+msgid "Annuler les changements"
+msgstr "Discard changes"
+
+#: eole/ui/vacuum_map.py:1134
+msgid "Enregistrer dans l'aspirateur"
+msgstr "Save to the vacuum"
+
+#: eole/ui/vacuum_map.py:1183
+msgid "Mur virtuel {n}"
+msgstr "Virtual wall {n}"
+
+#: eole/ui/vacuum_map.py:1184
+msgid "Zone interdite {n}"
+msgstr "No-go zone {n}"
+
+#: eole/ui/vacuum_map.py:1185
+msgid "Zone sans lavage {n}"
+msgstr "No-mop zone {n}"
+
+#: eole/ui/vacuum_map.py:1225
+msgid "Pièce renommée"
+msgstr "Room renamed"
+
+#: eole/ui/vacuum_map.py:511
+msgid "Réponse inattendue de Xiaomi ({msg})"
+msgstr "Unexpected answer from Xiaomi ({msg})"
+
+#: eole/ui/vacuum_map.py:518
+msgid "Donnez le compte et le mot de passe"
+msgstr "Enter the account and the password"
+
+#: eole/ui/vacuum_map.py:551
+msgid "Recopiez les caractères de l'image"
+msgstr "Type the characters of the image"
+
+#: eole/ui/vacuum_map.py:573
+msgid "Xiaomi a envoyé un code à {dest}"
+msgstr "Xiaomi sent a code to {dest}"
+
+#: eole/ui/vacuum_map.py:788
+msgid "{n} passage"
+msgid_plural "{n} passages"
+msgstr[0] "{n} pass"
+msgstr[1] "{n} passes"
+
+#: eole/ui/vacuum_map.py:864
+msgid "Retirer cette zone"
+msgstr "Remove this zone"
+
+#: eole/ui/vacuum_map.py:1038
+msgid "Pendant un nettoyage, la carte ne se modifie pas"
+msgstr "The map cannot be edited during cleaning"
+
+#: eole/ui/vacuum_map.py:1068
+msgid "Renommer « {name} »"
+msgstr "Rename “{name}”"
+
+#: eole/ui/vacuum_map.py:1085
+msgid "Fusionner « {a} » et « {b} » ?"
+msgstr "Merge “{a}” and “{b}”?"
+
+#: eole/ui/vacuum_map.py:1099
+msgid "Diviser « {name} » ?"
+msgstr "Split “{name}”?"
+
+#: eole/ui/vacuum_map.py:1231
+msgid "Murs virtuels et zones interdites enregistrés dans l'aspirateur"
+msgstr "Virtual walls and no-go zones saved in the vacuum"
+
+#: eole/ui/vacuum_map.py:1235
+msgid "Carte modifiée : elle va être actualisée"
+msgstr "Map changed: it will be refreshed"
+
+#: eole/ui/vacuum_map.py:1273
+msgid "Session Xiaomi expirée : reconnectez-vous"
+msgstr "Xiaomi session expired: sign in again"
+
+#: eole/ui/vacuum_map.py:31
+msgid "Salon"
+msgstr "Living room"
+
+#: eole/ui/vacuum_map.py:31 eole/ui/vacuum_map.py:33
+msgid "Chambre"
+msgstr "Bedroom"
+
+#: eole/ui/vacuum_map.py:31 eole/ui/vacuum_map.py:33
+msgid "Bureau"
+msgstr "Study"
+
+#: eole/ui/vacuum_map.py:31
+msgid "Cuisine"
+msgstr "Kitchen"
+
+#: eole/ui/vacuum_map.py:32
+msgid "Salle à manger"
+msgstr "Dining room"
+
+#: eole/ui/vacuum_map.py:32
+msgid "Salle de bain"
+msgstr "Bathroom"
+
+#: eole/ui/vacuum_map.py:32
+msgid "Balcon"
+msgstr "Balcony"
+
+#: eole/ui/vacuum_map.py:32
+msgid "Couloir"
+msgstr "Corridor"
+
+#: eole/ui/vacuum_map.py:32
+msgid "Buanderie"
+msgstr "Utility room"
+
+#: eole/ui/vacuum_map.py:33
+msgid "Dressing"
+msgstr "Walk-in closet"
+
+#: eole/ui/vacuum_map.py:506
+msgid "Pas de connexion aux serveurs de Xiaomi ({msg})"
+msgstr "No connection to the Xiaomi servers ({msg})"
+
+#: eole/ui/vacuum_map.py:510
+msgid "Code refusé ou expiré ({msg})"
+msgstr "Code refused or expired ({msg})"
+
+#: eole/ui/vacuum_map.py:671
+msgid "Tracez des rectangles sur la carte en glissant ({n} au plus)"
+msgstr "Drag rectangles on the map ({n} at most)"
+
+#: eole/ui/vacuum_map.py:730
+msgid "Carte du {when}"
+msgstr "Map of {when}"
+
+#: eole/ui/vacuum_map.py:816
+msgid "Nettoyer {n} zone"
+msgid_plural "Nettoyer {n} zones"
+msgstr[0] "Clean {n} zone"
+msgstr[1] "Clean {n} zones"
+
+#: eole/ui/vacuum_map.py:819
+msgid "Nettoyer {n} pièce"
+msgid_plural "Nettoyer {n} pièces"
+msgstr[0] "Clean {n} room"
+msgstr[1] "Clean {n} rooms"
+
+#: eole/ui/vacuum_map.py:840
+msgid "{n} zones au plus"
+msgstr "{n} zones at most"
+
+#: eole/ui/vacuum_map.py:1069
+msgid "Renommer"
+msgstr "Rename"
+
+#: eole/ui/vacuum_map.py:1087
+msgid "Fusionner"
+msgstr "Merge"
+
+#: eole/ui/vacuum_map.py:1155
+msgid "{n} murs et zones au plus"
+msgstr "{n} walls and zones at most"
+
+#: eole/ui/vacuum_map.py:861
+msgid "Zone {n}"
+msgstr "Zone {n}"
+
+#: eole/ui/vacuum_map.py:862 eole/ui/vacuum_map.py:1190
+msgid "{w} × {h} m"
+msgstr "{w} × {h} m"
+
+#: eole/ui/vacuum_map.py:1188
+msgid "{len} m"
+msgstr "{len} m"
+
+#: eole/ui/vacuum_map.py:1276
+msgid "Carte pas reçue ({msg})"
+msgstr "Map not received ({msg})"
+
+#: eole/ui/vacuum_map.py:1278
+msgid "Carte illisible ({msg})"
+msgstr "Unreadable map ({msg})"
+
+#: eole/ui/window.py:47
+msgid "À propos d'Éole"
+msgstr "About Éole"
+
+#: eole/ui/window.py:42 eole/ui/window.py:58
+msgid "Ajouter un aspirateur…"
+msgstr "Add a vacuum…"
+
+#: eole/ui/window.py:105
+msgid "Nettoyage terminé"
+msgstr "Cleaning finished"
+
+#: eole/ui/window.py:50
+msgid "Menu principal"
+msgstr "Main Menu"
+
+#: eole/ui/window.py:55
+msgid ""
+"Éole pilote votre aspirateur robot Xiaomi en local, avec son token, et "
+"affiche sa carte par votre compte Xiaomi. Pris en charge : {models}."
+msgstr ""
+"Éole controls your Xiaomi robot vacuum locally, with its token, and shows "
+"its map through your Xiaomi account. Supported: {models}."
+
+#: eole/ui/window.py:106
+msgid "« {name} » est revenu sur sa base"
+msgstr "“{name}” is back on its dock"
+
+#: eole/ui/window.py:110
+msgid "L'aspirateur signale une erreur"
+msgstr "The vacuum reports an error"
+
+#: eole/ui/window.py:109
+msgid "« {name} » a besoin d'aide"
+msgstr "“{name}” needs help"
+
+#: eole/ui/window.py:69
+msgid "Aspirateur repris d'Euryclée"
+msgstr "Vacuum taken over from Euryclée"

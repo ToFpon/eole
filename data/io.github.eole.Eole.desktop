@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Name=Éole
+GenericName=Robot Vacuum
+GenericName[fr]=Aspirateur robot
+GenericName[de]=Saugroboter
+Comment=Control your Xiaomi robot vacuum locally, with its map
+Comment[fr]=Piloter votre aspirateur robot Xiaomi en local, avec sa carte
+Comment[de]=Ihren Xiaomi-Saugroboter lokal steuern, mit seiner Karte
+Exec=eole
+Icon=io.github.eole.Eole
+Terminal=false
+Categories=GTK;GNOME;Utility;
+Keywords=vacuum;robot;xiaomi;dreame;map;mop;
+Keywords[fr]=aspirateur;robot;xiaomi;dreame;carte;serpillière;ménage;
+Keywords[de]=Staubsauger;Saugroboter;xiaomi;dreame;Karte;Wischen;
+StartupNotify=true
