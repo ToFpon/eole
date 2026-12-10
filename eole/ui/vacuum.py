@@ -99,7 +99,10 @@ class VacuumCard(Gtk.Box):
         self.map_row = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         self.map_section.set_hexpand(True)
         self.map_row.append(self.map_section)
-        self.map_row.append(self.map_section.side)
+        # la liste dans un Adw.Clamp : en deux colonnes, sa largeur ne dépasse JAMAIS SIDE_WIDTH (vu chez Tof : en
+        # « Modifier » et « Interdits », la liste élargie rétrécissait la carte)
+        self.side_clamp = Adw.Clamp(child=self.map_section.side, maximum_size=100000, tightening_threshold=100000)
+        self.map_row.append(self.side_clamp)
         self.map_section.view.connect("resize", lambda *_: self.align_side())
         self.main.append(self.map_row)
 
@@ -178,11 +181,14 @@ class VacuumCard(Gtk.Box):
         if wide == self.wide:
             return
         self.wide = wide
-        side = self.map_section.side
         self.map_row.set_orientation(Gtk.Orientation.HORIZONTAL if wide else Gtk.Orientation.VERTICAL)
         self.map_row.set_spacing(32 if wide else 12)
-        side.set_size_request(self.SIDE_WIDTH if wide else -1, -1)
-        side.set_valign(Gtk.Align.START if wide else Gtk.Align.FILL)
+        width = self.SIDE_WIDTH if wide else 100000
+        self.side_clamp.set_maximum_size(width)
+        self.side_clamp.set_tightening_threshold(width)
+        self.side_clamp.set_size_request(self.SIDE_WIDTH if wide else -1, -1)
+        self.side_clamp.set_hexpand(False)
+        self.side_clamp.set_valign(Gtk.Align.START if wide else Gtk.Align.FILL)
         self.map_section.view.set_tall(wide)
         self.align_side()
         self.head.set_orientation(Gtk.Orientation.HORIZONTAL if wide else Gtk.Orientation.VERTICAL)

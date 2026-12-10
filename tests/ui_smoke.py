@@ -445,11 +445,25 @@ def deux_colonnes(win):
           "fenêtre large : la liste des pièces à droite de la carte")
     check(ok and abs(pt.y) < 4,
           f"la liste commence à la hauteur de la carte (écart {pt.y if ok else '?'} px)")
-    for mode, group in ((card.map_section.zones_mode, card.map_section.zones_group),
-                        (card.map_section.restrict_mode, card.map_section.restrict_group)):
+    sec = card.map_section
+    widths = {"rooms": (sec.view.get_width(), card.side_clamp.get_width())}
+    for name, mode, group in (("zones", sec.zones_mode, sec.zones_group), ("edit", sec.edit_mode, sec.edit_group),
+                              ("restrict", sec.restrict_mode, sec.restrict_group)):
         mode.set_active(True)
-        yield Wait(0.1)
+        if name == "restrict":
+            sec.restrict_actions.set_visible(True)       # « Annuler / Enregistrer » : les plus larges
+        if name == "edit":                               # noms longs dans « Fusionner avec » (chez Tof : Salle à manger)
+            old_merge = sec.merge_row.get_model()
+            sec.merge_row.set_model(Gtk.StringList.new(["Salle à manger et salon du rez-de-chaussée", "Ch1"]))
+        yield Wait(0.4)
+        widths[name] = (sec.view.get_width(), card.side_clamp.get_width())
+        if name == "edit":
+            sec.merge_row.set_model(old_merge)
         check(group.get_parent() is side and group.get_visible(), f"à droite aussi : {group.get_title()}")
+    # vu chez Tof : en « Modifier » et « Interdits », la liste s'élargissait et la carte rétrécissait
+    sec.restrict_actions.set_visible(sec.restrict_dirty)
+    check(len(set(widths.values())) == 1 and all(w[1] <= card.SIDE_WIDTH for w in widths.values()),
+          f"la carte et la liste gardent leur largeur dans les quatre modes (carte, liste : {widths})")
     card.map_section.rooms_mode.set_active(True)
     win.set_default_size(640, 800)
     yield Wait(2, until=lambda: not win.wide)
@@ -457,7 +471,7 @@ def deux_colonnes(win):
         win._set_wide(False)
     yield Wait(0.3)
     check(card.map_row.get_orientation() == Gtk.Orientation.VERTICAL and side.get_margin_top() == 0
-          and card.map_section.get_next_sibling() is side and page.clamp.get_maximum_size() == 640,
+          and card.map_section.get_next_sibling() is card.side_clamp and page.clamp.get_maximum_size() == 640,
           "fenêtre étroite : la liste revient sous la carte")
 
 

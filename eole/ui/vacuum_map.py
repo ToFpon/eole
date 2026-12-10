@@ -1142,12 +1142,19 @@ class MapSection(Gtk.Box):
             b.connect("toggled", lambda b, kind=kind: b.get_active() and setattr(self.view, "draw_kind", kind))
             kinds.append(b)
             self.kind_buttons[kind] = b
-        self.restrict_group.set_header_suffix(kinds)
+        # sur une ligne à elle, pas en bout de titre : à côté de la description, ces trois boutons imposaient leur
+        # largeur à la colonne de droite et la carte rétrécissait (vu chez Tof, deux colonnes)
+        draw_row = Adw.ActionRow(title=tr("Tracer"))
+        draw_row.add_suffix(kinds)
+        self.restrict_group.add(draw_row)
         self.restrict_rows: list = []
         self.restrict_empty = Adw.ActionRow(title=tr("Aucun mur virtuel ni zone interdite"))
         self.restrict_group.add(self.restrict_empty)
         self.side.append(self.restrict_group)
-        self.restrict_actions = Gtk.Box(spacing=12, halign=Gtk.Align.CENTER, visible=False)
+        # FlowBox : les deux boutons passent l'un sous l'autre si la colonne est étroite (deux colonnes, 440 px)
+        self.restrict_actions = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, halign=Gtk.Align.CENTER,
+                                            column_spacing=12, row_spacing=8, max_children_per_line=2,
+                                            visible=False)
         self.restrict_cancel = Gtk.Button(label=tr("Annuler les changements"), css_classes=["pill"])
         self.restrict_cancel.connect("clicked", lambda *_: self.cancel_restricted())
         self.restrict_save = Gtk.Button(label=tr("Enregistrer dans l'aspirateur"),
