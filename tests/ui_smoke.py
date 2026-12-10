@@ -445,6 +445,31 @@ def deux_colonnes(win):
           "fenêtre large : la liste des pièces à droite de la carte")
     check(ok and abs(pt.y) < 4,
           f"la liste commence à la hauteur de la carte (écart {pt.y if ok else '?'} px)")
+    # vu chez Tof : « AdwToolbarView exceeds … width: requested 1078 px » en passant d'une disposition à l'autre —
+    # en deux colonnes, la page ne doit JAMAIS demander plus que le seuil (WIDE_SP), même texte agrandi
+    from eole.ui.window import WIDE_SP
+    gs = Gtk.Settings.get_default()
+    dpi0 = gs.props.gtk_xft_dpi
+    for scale in (1.0, 1.25):
+        gs.props.gtk_xft_dpi = int(96 * 1024 * scale)
+        yield Wait(0.4)
+        need = win.get_content().measure(Gtk.Orientation.HORIZONTAL, -1)[0]
+        parts = {n: w.measure(Gtk.Orientation.HORIZONTAL, -1)[0] for n, w in (
+            ("ligne des modes", card.map_section.header_row), ("carte", card.map_section),
+            ("liste", card.side_clamp), ("boutons", card.button_box), ("carte | liste", card.map_row))}
+        check(need <= WIDE_SP * scale, f"deux colonnes, texte à {int(scale * 100)} % : largeur minimale {need} px "
+                                       f"≤ seuil {int(WIDE_SP * scale)} px ({parts})")
+    gs.props.gtk_xft_dpi = dpi0
+    yield Wait(0.3)
+    # fenêtre juste au-dessus du seuil (là où Tof voyait l'avertissement) : aucun « exceeds » (compté par _tee)
+    before = len(CRITICALS)
+    for width in (WIDE_SP + 4, WIDE_SP + 20, WIDE_SP + 60):
+        win.set_default_size(width, 900)
+        yield Wait(0.4)
+    check(len(CRITICALS) == before, f"juste au-dessus du seuil : pas de contenu plus large que la fenêtre "
+                                    f"({CRITICALS[before:][:1]})")
+    win.set_default_size(1300, 900)
+    yield Wait(0.4)
     sec = card.map_section
     check(sec.header_row.get_start_widget() is sec.header_title and sec.header_row.get_end_widget() is sec.tools
           and not sec.group.get_visible(),

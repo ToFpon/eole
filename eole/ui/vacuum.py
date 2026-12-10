@@ -186,7 +186,8 @@ class VacuumCard(Gtk.Box):
         width = self.SIDE_WIDTH if wide else 100000
         self.side_clamp.set_maximum_size(width)
         self.side_clamp.set_tightening_threshold(width)
-        self.side_clamp.set_size_request(self.SIDE_WIDTH if wide else -1, -1)
+        # pas de largeur imposée : 440 px au plus (Clamp), moins si la place manque — imposée, elle poussait la page
+        # au-delà du seuil des deux colonnes (vu chez Tof)
         self.side_clamp.set_hexpand(False)
         self.side_clamp.set_valign(Gtk.Align.START if wide else Gtk.Align.FILL)
         self.map_section.view.set_tall(wide)
@@ -199,7 +200,9 @@ class VacuumCard(Gtk.Box):
             label.set_xalign(0 if wide else 0.5)
             label.set_justify(Gtk.Justification.LEFT if wide else Gtk.Justification.CENTER)
         self.texts.get_first_child().set_xalign(0 if wide else 0.5)
-        self.button_box.set_min_children_per_line(4 if wide else 1)      # les quatre boutons sur une ligne
+        # quatre boutons par ligne s'il y a la place ; pas IMPOSÉ (en allemand, 1024 px : plus que le seuil des deux
+        # colonnes, la page débordait)
+        self.button_box.set_min_children_per_line(2 if wide else 1)
 
     def align_side(self):
         """Large : la liste commence au haut de la carte (sous « Carte et pièces » et les modes), demande de Tof."""
@@ -345,6 +348,10 @@ class VacuumPage(Gtk.ScrolledWindow):
         """Fenêtre large (point de rupture de la fenêtre) : carte à gauche, liste à droite."""
         self.wide = wide
         self.clamp.set_maximum_size(self.WIDE_CLAMP if wide else 640)
+        # seuil = maximum en deux colonnes : toute la place disponible, jusqu'au maximum. Sinon l'Adw.Clamp donne une
+        # largeur intermédiaire tirée du minimum du contenu, qui change d'un mode de la carte à l'autre (la carte
+        # changeait de largeur en « Interdits »)
+        self.clamp.set_tightening_threshold(self.WIDE_CLAMP if wide else 400)
         for card in self.cards.values():
             card.set_wide(wide)
 

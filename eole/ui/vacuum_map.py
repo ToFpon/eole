@@ -587,6 +587,38 @@ class LoginDialog:
         self.code.grab_focus()
 
 
+class HeaderRow(Gtk.Box):
+    """Ligne des modes : [titre] modes [boutons], modes centrés dans la place qui reste. Même usage qu'un
+    Gtk.CenterBox (`get/set_start_widget`, `get/set_end_widget`), sans réserver de place en double."""
+
+    def __init__(self, center):
+        super().__init__(spacing=12, margin_bottom=6)
+        self._start = self._end = None
+        center.set_hexpand(True)
+        self.append(center)
+        self.center = center
+
+    def get_start_widget(self):
+        return self._start
+
+    def get_end_widget(self):
+        return self._end
+
+    def set_start_widget(self, w):
+        if self._start is not None:
+            self.remove(self._start)
+        self._start = w
+        if w is not None:
+            self.prepend(w)
+
+    def set_end_widget(self, w):
+        if self._end is not None:
+            self.remove(self._end)
+        self._end = w
+        if w is not None:
+            self.append(w)
+
+
 class MapSection(Gtk.Box):
     """Carte + pièces + « Nettoyer les pièces choisies » dans la carte d'un aspirateur."""
 
@@ -672,8 +704,9 @@ class MapSection(Gtk.Box):
             modes.append(button)
         # ligne des modes ; en deux colonnes, « Carte et pièces » et ses boutons y viennent aussi (demande de Tof :
         # une ligne de gagnée) — `_place_header`
-        self.header_row = Gtk.CenterBox(margin_bottom=6)
-        self.header_row.set_center_widget(modes)
+        # Gtk.Box et pas Gtk.CenterBox : un CenterBox réserve à droite la largeur du titre pour centrer les modes, la
+        # page demandait plus que le seuil des deux colonnes (vu chez Tof : « AdwToolbarView exceeds … width »)
+        self.header_row = HeaderRow(modes)
         self.header_title = Gtk.Label(label=tr("Carte et pièces"), css_classes=["heading"], xalign=0)
         self.wide = False
         self.map_box.append(self.header_row)

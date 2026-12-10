@@ -64,6 +64,14 @@ de Tof) : Éole, le maître des vents, sur l'île flottante duquel abordent Ulys
   Titre « Carte et pièces » + actualiser / menu sur la LIGNE DES MODES en deux colonnes (demande de Tof : une ligne
   de gagnée) : `MapSection.header_row` (Gtk.CenterBox : titre | modes | `tools`), `_place_header` déplace `tools`
   entre l'en-tête du groupe et cette ligne et cache le groupe ; une colonne ou pas de carte : comme avant.
+  RÈGLE (vu chez Tof : « AdwToolbarView exceeds MainWindow width: requested 1078 px, 1058 px available » en passant
+  d'une disposition à l'autre) : en deux colonnes, la largeur MINIMALE de la page doit rester sous WIDE_SP, toutes
+  langues et texte agrandi compris. D'où : `HeaderRow` (Gtk.Box, pas Gtk.CenterBox, qui réservait à droite la
+  largeur du titre), liste sans largeur imposée (440 px AU PLUS par son Adw.Clamp), quatre boutons par ligne s'il y
+  a la place mais pas imposés (allemand : 1024 px), et Adw.Clamp de la page avec seuil = maximum en deux colonnes
+  (sinon sa largeur intermédiaire suivait le minimum du contenu, qui change d'un mode à l'autre). Testé dans
+  `deux_colonnes` : largeur minimale mesurée à 100 % et 125 % (gtk-xft-dpi), fenêtre juste au-dessus du seuil sans
+  avertissement (échoue sur l'ancien code : 1027 px en français, 1048 en allemand).
 - `ui/preferences.py` : Général (style, langue, lancement à l'ouverture de session), Aspirateurs (liste, Ajouter…,
   Retirer), Fonctionnalités.
 - `backend/models.py` : un dictionnaire par modèle (spécification MIoT, états, station, `map`, `map_iv`, `label`) —
