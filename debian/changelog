@@ -1,3 +1,12 @@
+eole (1.1.0~noble1) noble; urgency=medium
+
+  * Fenêtre large : la carte à gauche, la liste du mode choisi (pièces,
+    zones, modification, zones interdites) à droite, alignée sur la carte.
+  * Titre de la carte, modes et boutons sur une seule ligne.
+  * Fenêtre étroite : disposition inchangée.
+
+ -- Tof <nourpon@gmail.com>  Thu, 10 Dec 2026 10:24:53 +0000
+
 eole (1.0.0~noble1) noble; urgency=medium
 
   * Première version : l'aspirateur d'Euryclée devient une application

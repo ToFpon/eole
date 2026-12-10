@@ -214,4 +214,5 @@ dpkg-buildpackage, lintian sans remarque, appstreamcli validate (note pédante),
 1. FAIT et publié en 1.0.0 (1.0.0 d'emblée, choix de Tof : code mûri dans Euryclée 0.3 à 0.10) : l'aspirateur d'Euryclée en application à part — reprise des
    réglages d'Euryclée, arrière-plan, notifications, D-Bus pour Mentor, modèles extensibles, traductions, paquet,
    site, README.
-2. Ensuite : d'autres modèles, un par un, avec leurs propriétaires.
+2. FAIT et publié en 1.1.0 (validé par Tof : « nickel ») : deux colonnes en fenêtre large (carte | liste du mode).
+3. Ensuite : d'autres modèles, un par un, avec leurs propriétaires.
