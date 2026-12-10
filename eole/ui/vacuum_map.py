@@ -615,7 +615,7 @@ class MapSection(Gtk.Box):
         self._live_busy = False
 
         self.group = Adw.PreferencesGroup(title=tr("Carte et pièces"))
-        tools = Gtk.Box(spacing=6)
+        self.tools = tools = Gtk.Box(spacing=6, valign=Gtk.Align.CENTER)
         self.spinner = Gtk.Spinner()
         tools.append(self.spinner)
         self.refresh_button = Gtk.Button(icon_name="view-refresh-symbolic", css_classes=["flat"],
@@ -659,7 +659,7 @@ class MapSection(Gtk.Box):
         overlay.add_overlay(zoom_box)
         self.frame = frame = Gtk.Frame(child=overlay, css_classes=["card"])
         self.map_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-        modes = Gtk.Box(css_classes=["linked"], halign=Gtk.Align.CENTER, margin_bottom=6)
+        modes = Gtk.Box(css_classes=["linked"], halign=Gtk.Align.CENTER)
         self.rooms_mode = Gtk.ToggleButton(label=tr("Pièces"), active=True)
         self.zones_mode = Gtk.ToggleButton(label=tr("Zones"), group=self.rooms_mode)
         self.edit_mode = Gtk.ToggleButton(label=tr("Modifier"), group=self.rooms_mode,
@@ -670,7 +670,13 @@ class MapSection(Gtk.Box):
                              (self.restrict_mode, "restrict")):
             button.connect("toggled", lambda b, mode=mode: b.get_active() and self.set_mode(mode))
             modes.append(button)
-        self.map_box.append(modes)
+        # ligne des modes ; en deux colonnes, « Carte et pièces » et ses boutons y viennent aussi (demande de Tof :
+        # une ligne de gagnée) — `_place_header`
+        self.header_row = Gtk.CenterBox(margin_bottom=6)
+        self.header_row.set_center_widget(modes)
+        self.header_title = Gtk.Label(label=tr("Carte et pièces"), css_classes=["heading"], xalign=0)
+        self.wide = False
+        self.map_box.append(self.header_row)
         self.map_box.append(frame)
         self.date = Gtk.Label(css_classes=["dim-label", "caption"], xalign=0)
         self.map_box.append(self.date)
@@ -705,6 +711,27 @@ class MapSection(Gtk.Box):
         found = vm.latest()
         self.set_map(*(found if found else (None, "")))
 
+    def set_wide(self, wide: bool):
+        self.wide = wide
+        self._place_header()
+
+    def _place_header(self):
+        """Deux colonnes et carte affichée : titre à gauche, modes au centre, actualiser / menu à droite, sur UNE
+        ligne ; sinon le titre et les boutons restent en tête du groupe (« Se connecter… » sans carte)."""
+        inline = self.wide and self.map is not None and bool(self.map.rooms)
+        if inline == (self.header_row.get_start_widget() is not None):
+            self.group.set_visible(not inline)
+            return
+        if inline:
+            self.group.set_header_suffix(None)
+            self.header_row.set_start_widget(self.header_title)
+            self.header_row.set_end_widget(self.tools)
+        else:
+            self.header_row.set_start_widget(None)
+            self.header_row.set_end_widget(None)
+            self.group.set_header_suffix(self.tools)
+        self.group.set_visible(not inline)
+
     def _center(self) -> tuple:
         return self.view.get_width() / 2, self.view.get_height() / 2
 
@@ -715,6 +742,7 @@ class MapSection(Gtk.Box):
         self.connect_row.set_visible(not has)
         self.map_box.set_visible(has)
         self.side.set_visible(has)
+        self._place_header()
         if hasattr(self.card, "align_side"):
             self.card.align_side()
         self.rooms_group.set_visible(has and self.mode == "rooms")

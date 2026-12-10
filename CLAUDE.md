@@ -61,6 +61,9 @@ de Tof) : Éole, le maître des vents, sur l'île flottante duquel abordent Ulys
   doit tenir dans 440 px. Testé : `deux_colonnes` d'ui_smoke (vrai point de rupture, liste alignée à 0 px, carte et
   liste de même largeur dans les quatre modes — boutons d'enregistrement affichés, nom de pièce très long —, retour
   en une colonne ; échoue sur l'ancien code : carte 609 au lieu de 645, liste 487).
+  Titre « Carte et pièces » + actualiser / menu sur la LIGNE DES MODES en deux colonnes (demande de Tof : une ligne
+  de gagnée) : `MapSection.header_row` (Gtk.CenterBox : titre | modes | `tools`), `_place_header` déplace `tools`
+  entre l'en-tête du groupe et cette ligne et cache le groupe ; une colonne ou pas de carte : comme avant.
 - `ui/preferences.py` : Général (style, langue, lancement à l'ouverture de session), Aspirateurs (liste, Ajouter…,
   Retirer), Fonctionnalités.
 - `backend/models.py` : un dictionnaire par modèle (spécification MIoT, états, station, `map`, `map_iv`, `label`) —

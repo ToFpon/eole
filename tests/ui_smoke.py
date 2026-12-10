@@ -426,7 +426,7 @@ def deux_colonnes(win):
     """Fenêtre large (demande de Tof) : la carte à gauche, la liste du mode (pièces, zones…) à droite ; étroite :
     la liste revient sous la carte. Le point de rupture est essayé en vrai, puis forcé (Xvfb sans gestionnaire de
     fenêtres ne redimensionne pas toujours)."""
-    from gi.repository import Graphene, Gtk
+    from gi.repository import Adw, Graphene, Gtk
     page = win.vacuum_page
     if page is None or not page.cards:
         print("(pas d'aspirateur : deux colonnes sautées)")
@@ -445,6 +445,10 @@ def deux_colonnes(win):
           "fenêtre large : la liste des pièces à droite de la carte")
     check(ok and abs(pt.y) < 4,
           f"la liste commence à la hauteur de la carte (écart {pt.y if ok else '?'} px)")
+    sec = card.map_section
+    check(sec.header_row.get_start_widget() is sec.header_title and sec.header_row.get_end_widget() is sec.tools
+          and not sec.group.get_visible(),
+          "fenêtre large : « Carte et pièces », les modes et actualiser / menu sur une seule ligne")
     sec = card.map_section
     widths = {"rooms": (sec.view.get_width(), card.side_clamp.get_width())}
     for name, mode, group in (("zones", sec.zones_mode, sec.zones_group), ("edit", sec.edit_mode, sec.edit_group),
@@ -473,6 +477,9 @@ def deux_colonnes(win):
     check(card.map_row.get_orientation() == Gtk.Orientation.VERTICAL and side.get_margin_top() == 0
           and card.map_section.get_next_sibling() is card.side_clamp and page.clamp.get_maximum_size() == 640,
           "fenêtre étroite : la liste revient sous la carte")
+    check(sec.header_row.get_start_widget() is None and sec.group.get_visible() and sec.tools.get_parent() is not None
+          and sec.tools.get_ancestor(Adw.PreferencesGroup) is sec.group,
+          "fenêtre étroite : le titre et ses boutons reviennent en tête du groupe")
 
 
 @step

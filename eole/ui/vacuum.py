@@ -190,6 +190,7 @@ class VacuumCard(Gtk.Box):
         self.side_clamp.set_hexpand(False)
         self.side_clamp.set_valign(Gtk.Align.START if wide else Gtk.Align.FILL)
         self.map_section.view.set_tall(wide)
+        self.map_section.set_wide(wide)
         self.align_side()
         self.head.set_orientation(Gtk.Orientation.HORIZONTAL if wide else Gtk.Orientation.VERTICAL)
         self.head.set_spacing(18 if wide else 4)
