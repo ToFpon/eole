@@ -223,8 +223,20 @@ class MapView(Gtk.DrawingArea):
         self._surface = None
         self.zoom, self.pan = 1.0, [0.0, 0.0]
         if m is not None:
-            self.set_content_height(max(240, min(520, int(560 * m.height / max(1, m.width)))))
+            self._fit_height()
         self.queue_draw()
+
+    tall = False                     # deux colonnes : carte plus grande (`VacuumCard.set_wide`)
+
+    def set_tall(self, tall: bool):
+        self.tall = tall
+        if self.map is not None:
+            self._fit_height()
+
+    def _fit_height(self):
+        m = self.map
+        width, most = (820, 600) if self.tall else (560, 520)
+        self.set_content_height(max(240, min(most, int(width * m.height / max(1, m.width)))))
 
     def set_live(self, robot: tuple, path: list):
         """Position et tracé du nettoyage en cours, sans toucher au zoom, à la sélection ni à l'image."""
@@ -580,6 +592,10 @@ class MapSection(Gtk.Box):
 
     def __init__(self, page, card):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        # `self` = la carte et ses modes ; `self.side` = la liste du mode choisi (pièces, zones, modifier,
+        # interdits) et son bouton : à droite de la carte quand la fenêtre est large (`VacuumCard.set_wide`,
+        # demande de Tof), dessous sinon
+        self.side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         from ..backend import vacuum_maps as vm
         self.vm = vm
         self.page, self.card = page, card
@@ -641,7 +657,7 @@ class MapSection(Gtk.Box):
             zb.connect("clicked", lambda _b, fn=fn: fn())
             zoom_box.append(zb)
         overlay.add_overlay(zoom_box)
-        frame = Gtk.Frame(child=overlay, css_classes=["card"])
+        self.frame = frame = Gtk.Frame(child=overlay, css_classes=["card"])
         self.map_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         modes = Gtk.Box(css_classes=["linked"], halign=Gtk.Align.CENTER, margin_bottom=6)
         self.rooms_mode = Gtk.ToggleButton(label=tr("Pièces"), active=True)
@@ -662,7 +678,7 @@ class MapSection(Gtk.Box):
 
         self.rooms_group = Adw.PreferencesGroup(
             title=tr("Pièces"), description=tr("Cochez les pièces à nettoyer, ou cliquez dessus sur la carte"))
-        self.append(self.rooms_group)
+        self.side.append(self.rooms_group)
         self.room_rows: dict = {}
         self.mode = "rooms"
         self.zones: list = []            # rectangles en cases de l'image
@@ -679,13 +695,13 @@ class MapSection(Gtk.Box):
         self.zone_passes = Adw.SpinRow.new_with_range(1, 2, 1)       # X20+ : 2 au plus, comme Xiaomi Home
         self.zone_passes.set_title(tr("Passages"))
         self.zones_group.add(self.zone_passes)
-        self.append(self.zones_group)
+        self.side.append(self.zones_group)
         self._build_edit()
         self._build_restrict()
         self.clean_button = Gtk.Button(label=tr("Nettoyer les pièces choisies"), halign=Gtk.Align.CENTER,
                                        css_classes=["pill", "suggested-action"])
         self.clean_button.connect("clicked", lambda *_: self.clean())
-        self.append(self.clean_button)
+        self.side.append(self.clean_button)
         found = vm.latest()
         self.set_map(*(found if found else (None, "")))
 
@@ -698,6 +714,9 @@ class MapSection(Gtk.Box):
         has = m is not None and bool(m.rooms)
         self.connect_row.set_visible(not has)
         self.map_box.set_visible(has)
+        self.side.set_visible(has)
+        if hasattr(self.card, "align_side"):
+            self.card.align_side()
         self.rooms_group.set_visible(has and self.mode == "rooms")
         self.zones_group.set_visible(has and self.mode == "zones")
         self.edit_group.set_visible(has and self.mode == "edit")
@@ -1018,7 +1037,7 @@ class MapSection(Gtk.Box):
         self.split_button.connect("clicked", lambda *_: self.ask_split())
         self.split_row.add_suffix(self.split_button)
         self.edit_group.add(self.split_row)
-        self.append(self.edit_group)
+        self.side.append(self.edit_group)
 
     def _busy_robot(self) -> bool:
         """Robot en mouvement : la carte n'est pas modifiée (Xiaomi Home refuse aussi pendant un nettoyage)."""
@@ -1127,7 +1146,7 @@ class MapSection(Gtk.Box):
         self.restrict_rows: list = []
         self.restrict_empty = Adw.ActionRow(title=tr("Aucun mur virtuel ni zone interdite"))
         self.restrict_group.add(self.restrict_empty)
-        self.append(self.restrict_group)
+        self.side.append(self.restrict_group)
         self.restrict_actions = Gtk.Box(spacing=12, halign=Gtk.Align.CENTER, visible=False)
         self.restrict_cancel = Gtk.Button(label=tr("Annuler les changements"), css_classes=["pill"])
         self.restrict_cancel.connect("clicked", lambda *_: self.cancel_restricted())
@@ -1136,7 +1155,7 @@ class MapSection(Gtk.Box):
         self.restrict_save.connect("clicked", lambda *_: self.save_restricted())
         self.restrict_actions.append(self.restrict_cancel)
         self.restrict_actions.append(self.restrict_save)
-        self.append(self.restrict_actions)
+        self.side.append(self.restrict_actions)
 
     def add_shape(self, kind: str, cells: tuple):
         from .common import toast

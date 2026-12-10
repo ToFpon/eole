@@ -11,7 +11,7 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, GLib, Gtk  # noqa: E402
+from gi.repository import Adw, GLib, Graphene, Gtk  # noqa: E402
 
 from ..backend import models as vmodels  # noqa: E402
 from ..backend import vacuum as vb  # noqa: E402
@@ -48,25 +48,35 @@ def duration(minutes) -> str:
 
 
 class VacuumCard(Gtk.Box):
+    """Un aspirateur. Fenêtre large (`set_wide`, demande de Tof) : la carte à gauche et, à sa droite, la liste du
+    mode de la carte (pièces, zones, modifier, interdits) qui commence à la hauteur de la carte ; l'état et les
+    commandes au-dessus, les réglages dessous, sur toute la largeur. Étroite : tout empilé, la liste sous la carte."""
+    SIDE_WIDTH = 440
+
     def __init__(self, page: "VacuumPage", config: vb.VacuumConfig):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=18)
+        self.main = self
+        self.wide = False
         self.page, self.config = page, config
         self.spec = vb.MODELS[config.model]
         self._quiet = False
         self.state = vb.VacuumState()
 
-        head = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, halign=Gtk.Align.CENTER)
+        # en-tête : image au-dessus du nom (une colonne), à côté du nom (deux colonnes : la carte remonte)
+        self.head = head = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, halign=Gtk.Align.CENTER)
         self.art = Gtk.Image(icon_name=ICON, pixel_size=120, css_classes=["eole-art"])
         head.append(self.art)
+        self.texts = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, valign=Gtk.Align.CENTER)
         name = Gtk.Label(label=config.name, css_classes=["title-2"], wrap=True)
-        head.append(name)
+        self.texts.append(name)
         self.status = Gtk.Label(css_classes=["title-4"], wrap=True, justify=Gtk.Justification.CENTER)
-        head.append(self.status)
+        self.texts.append(self.status)
         self.sub = Gtk.Label(css_classes=["dim-label"], wrap=True, justify=Gtk.Justification.CENTER)
-        head.append(self.sub)
-        self.append(head)
+        self.texts.append(self.sub)
+        head.append(self.texts)
+        self.main.append(head)
 
-        buttons = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, halign=Gtk.Align.CENTER, column_spacing=8,
+        self.button_box = buttons = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, halign=Gtk.Align.CENTER, column_spacing=8,
                               row_spacing=8, max_children_per_line=4, homogeneous=True)
         self.buttons = {}
         for name_, label, icon, classes in (
@@ -82,10 +92,16 @@ class VacuumCard(Gtk.Box):
             b.connect("clicked", lambda b, n=name_: self.page.command(self, "action", n))
             buttons.append(b)
             self.buttons[name_] = b
-        self.append(buttons)
+        self.main.append(buttons)
         from .vacuum_map import MapSection
         self.map_section = MapSection(page, self)
-        self.append(self.map_section)
+        # carte | liste : côte à côte (large) ou l'une sous l'autre (étroite)
+        self.map_row = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        self.map_section.set_hexpand(True)
+        self.map_row.append(self.map_section)
+        self.map_row.append(self.map_section.side)
+        self.map_section.view.connect("resize", lambda *_: self.align_side())
+        self.main.append(self.map_row)
 
         settings_g = Adw.PreferencesGroup(title=tr("Réglages"))
         self.suction = combo_row(tr("Aspiration"), suction_labels())
@@ -113,7 +129,7 @@ class VacuumCard(Gtk.Box):
         self.volume_row.add_suffix(self.volume_lab)
         self._volume_timer = 0
         settings_g.add(self.volume_row)
-        self.append(settings_g)
+        self.main.append(settings_g)
 
         station = Adw.PreferencesGroup(title=tr("Station"))
         self.station: dict[str, Gtk.Button] = {}
@@ -128,7 +144,7 @@ class VacuumCard(Gtk.Box):
             row.set_activatable_widget(b)
             station.add(row)
             self.station[name_] = b
-        self.append(station)
+        self.main.append(station)
 
         care = Adw.PreferencesGroup(title=tr("Entretien"), description=tr("Durée de vie restante des pièces"))
         self.levels = {}
@@ -143,7 +159,7 @@ class VacuumCard(Gtk.Box):
             row.add_suffix(lab)
             care.add(row)
             self.levels[key] = (row, bar, lab)
-        self.append(care)
+        self.main.append(care)
 
         logs = Adw.PreferencesGroup(title=tr("Nettoyages"))
         self.last_row = Adw.ActionRow(title=tr("Dernier nettoyage"))
@@ -154,8 +170,43 @@ class VacuumCard(Gtk.Box):
         self.total_lab = Gtk.Label(css_classes=["numeric"])
         self.total_row.add_suffix(self.total_lab)
         logs.add(self.total_row)
-        self.append(logs)
+        self.main.append(logs)
         self.update(self.state)
+
+    def set_wide(self, wide: bool):
+        """Deux colonnes (fenêtre large) ou une seule : la liste du mode passe à droite de la carte ou dessous."""
+        if wide == self.wide:
+            return
+        self.wide = wide
+        side = self.map_section.side
+        self.map_row.set_orientation(Gtk.Orientation.HORIZONTAL if wide else Gtk.Orientation.VERTICAL)
+        self.map_row.set_spacing(32 if wide else 12)
+        side.set_size_request(self.SIDE_WIDTH if wide else -1, -1)
+        side.set_valign(Gtk.Align.START if wide else Gtk.Align.FILL)
+        self.map_section.view.set_tall(wide)
+        self.align_side()
+        self.head.set_orientation(Gtk.Orientation.HORIZONTAL if wide else Gtk.Orientation.VERTICAL)
+        self.head.set_spacing(18 if wide else 4)
+        self.art.set_pixel_size(88 if wide else 120)
+        for label in (self.status, self.sub):
+            label.set_xalign(0 if wide else 0.5)
+            label.set_justify(Gtk.Justification.LEFT if wide else Gtk.Justification.CENTER)
+        self.texts.get_first_child().set_xalign(0 if wide else 0.5)
+        self.button_box.set_min_children_per_line(4 if wide else 1)      # les quatre boutons sur une ligne
+
+    def align_side(self):
+        """Large : la liste commence au haut de la carte (sous « Carte et pièces » et les modes), demande de Tof."""
+        GLib.idle_add(self._align_side)
+
+    def _align_side(self):
+        side = self.map_section.side
+        top = 0
+        if self.wide:
+            ok, point = self.map_section.frame.compute_point(self.map_section, Graphene.Point())
+            top = max(0, int(point.y)) if ok else 0
+        if side.get_margin_top() != top:
+            side.set_margin_top(top)
+        return False
 
     def _volume_moved(self, scale):
         val = int(round(scale.get_value()))
@@ -255,7 +306,9 @@ class VacuumPage(Gtk.ScrolledWindow):
         self.win = win
         self.box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=36, margin_top=24, margin_bottom=24,
                            margin_start=12, margin_end=12)
-        self.set_child(Adw.Clamp(maximum_size=640, child=self.box))
+        self.clamp = Adw.Clamp(maximum_size=640, child=self.box)
+        self.set_child(self.clamp)
+        self.wide = False
         self.cards: dict[str, VacuumCard] = {}
         self.links: dict[str, vb.VacuumLink] = {}
         self.cloud = None                # compte Xiaomi (carte), ouvert à la demande
@@ -272,11 +325,21 @@ class VacuumPage(Gtk.ScrolledWindow):
             if not vb.supported(c.model):
                 continue
             card = VacuumCard(self, c)
+            card.set_wide(self.wide)
             self.box.append(card)
             self.cards[c.id] = card
             link = vb.VacuumLink(c, self._post, self._done, port=port)
             self.links[c.id] = link
             link.start()
+
+    WIDE_CLAMP = 1280
+
+    def set_wide(self, wide: bool):
+        """Fenêtre large (point de rupture de la fenêtre) : carte à gauche, liste à droite."""
+        self.wide = wide
+        self.clamp.set_maximum_size(self.WIDE_CLAMP if wide else 640)
+        for card in self.cards.values():
+            card.set_wide(wide)
 
     def stop(self):
         for link in self.links.values():

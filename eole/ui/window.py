@@ -26,6 +26,9 @@ BACK = {2, 6, 8, 13}
 ERROR = 4
 
 
+WIDE_SP = 1000                               # deux colonnes au-delà (carte | liste)
+
+
 class MainWindow(Adw.ApplicationWindow):
     def __init__(self, app):
         super().__init__(application=app, title=APP_NAME, icon_name=APP_ID,
@@ -64,6 +67,12 @@ class MainWindow(Adw.ApplicationWindow):
         view.set_content(self.toast_overlay)
         self.set_content(view)
         self.connect("close-request", self._closing)
+        # deux colonnes (carte à gauche, liste à droite) à partir de WIDE_SP de large, demande de Tof
+        self.wide = False
+        bp = Adw.Breakpoint.new(Adw.BreakpointCondition.parse(f"min-width: {WIDE_SP}sp"))
+        bp.connect("apply", lambda *_: self._set_wide(True))
+        bp.connect("unapply", lambda *_: self._set_wide(False))
+        self.add_breakpoint(bp)
         self.reload_vacuums()
         if getattr(app, "imported", False) and self.vacuum_page is not None:
             GLib.timeout_add(600, lambda: (toast(self, tr("Aspirateur repris d'Euryclée")), False)[1])
@@ -78,11 +87,17 @@ class MainWindow(Adw.ApplicationWindow):
         if [c for c in vb.load_configs() if vb.supported(c.model)]:
             from .vacuum import VacuumPage
             self.vacuum_page = VacuumPage(self)
+            self.vacuum_page.set_wide(self.wide)
             self.stack.add_named(self.vacuum_page, "vacuums")
             self.stack.set_visible_child_name("vacuums")
         else:
             self.stack.set_visible_child_name("empty")
         self.get_application().tray_changed()
+
+    def _set_wide(self, wide: bool):
+        self.wide = wide
+        if self.vacuum_page is not None:
+            self.vacuum_page.set_wide(wide)
 
     def add_vacuum(self):
         from .vacuum import AddVacuumDialog

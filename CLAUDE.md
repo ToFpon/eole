@@ -46,6 +46,15 @@ de Tof) : Éole, le maître des vents, sur l'île flottante duquel abordent Ulys
   `VacuumPage._apply` à chaque lecture) : icône de la barre + notifications (`ui/notify.py` repris d'Euryclée) —
   « Nettoyage terminé » (nettoyage vu PUIS retour sur la base), erreur (statut 4, urgente) — seulement fenêtre pas au
   premier plan, fonctionnalité `notify`. Testé : `notifications` d'ui_smoke.
+- DEUX COLONNES (demande de Tof, capture à l'appui) : fenêtre ≥ `window.WIDE_SP` (1000 sp, Adw.Breakpoint →
+  `MainWindow._set_wide` → `VacuumPage.set_wide` → `VacuumCard.set_wide`) — état et commandes au-dessus (en-tête
+  image À CÔTÉ du nom, les quatre boutons sur une ligne), puis `map_row` horizontal : la carte (`MapSection`) à gauche,
+  `MapSection.side` à droite (440 px : liste du mode — pièces, zones, modifier, interdits — et son bouton), qui
+  COMMENCE À LA HAUTEUR DE LA CARTE (retour de Tof : en haut de la fenêtre, elle flottait) : marge du haut =
+  position du cadre de la carte dans `MapSection` (`VacuumCard.align_side`, refaite au « resize » de la vue et à
+  `set_map`), carte plus haute (`MapView.set_tall` : 600 px au plus), Adw.Clamp à 1280 ; réglages, station, entretien
+  dessous. Étroite : tout empilé comme avant (liste sous la carte). Testé : `deux_colonnes` d'ui_smoke (vrai point de
+  rupture, liste alignée à 0 px, retour en une colonne).
 - `ui/preferences.py` : Général (style, langue, lancement à l'ouverture de session), Aspirateurs (liste, Ajouter…,
   Retirer), Fonctionnalités.
 - `backend/models.py` : un dictionnaire par modèle (spécification MIoT, états, station, `map`, `map_iv`, `label`) —

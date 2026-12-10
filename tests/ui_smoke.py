@@ -422,6 +422,46 @@ def aspirateur(win):
 
 
 @step
+def deux_colonnes(win):
+    """Fenêtre large (demande de Tof) : la carte à gauche, la liste du mode (pièces, zones…) à droite ; étroite :
+    la liste revient sous la carte. Le point de rupture est essayé en vrai, puis forcé (Xvfb sans gestionnaire de
+    fenêtres ne redimensionne pas toujours)."""
+    from gi.repository import Graphene, Gtk
+    page = win.vacuum_page
+    if page is None or not page.cards:
+        print("(pas d'aspirateur : deux colonnes sautées)")
+        return
+    card = next(iter(page.cards.values()))
+    side = card.map_section.side
+    win.set_default_size(1300, 900)
+    yield Wait(2, until=lambda: win.wide)
+    print(f"(point de rupture {'déclenché' if win.wide else 'pas déclenché ici, forcé'})")
+    if not win.wide:
+        win._set_wide(True)
+    yield Wait(0.3)
+    yield Wait(0.5)
+    ok, pt = card.map_section.frame.compute_point(side, Graphene.Point())
+    check(card.map_row.get_orientation() == Gtk.Orientation.HORIZONTAL and page.clamp.get_maximum_size() > 640,
+          "fenêtre large : la liste des pièces à droite de la carte")
+    check(ok and abs(pt.y) < 4,
+          f"la liste commence à la hauteur de la carte (écart {pt.y if ok else '?'} px)")
+    for mode, group in ((card.map_section.zones_mode, card.map_section.zones_group),
+                        (card.map_section.restrict_mode, card.map_section.restrict_group)):
+        mode.set_active(True)
+        yield Wait(0.1)
+        check(group.get_parent() is side and group.get_visible(), f"à droite aussi : {group.get_title()}")
+    card.map_section.rooms_mode.set_active(True)
+    win.set_default_size(640, 800)
+    yield Wait(2, until=lambda: not win.wide)
+    if win.wide:
+        win._set_wide(False)
+    yield Wait(0.3)
+    check(card.map_row.get_orientation() == Gtk.Orientation.VERTICAL and side.get_margin_top() == 0
+          and card.map_section.get_next_sibling() is side and page.clamp.get_maximum_size() == 640,
+          "fenêtre étroite : la liste revient sous la carte")
+
+
+@step
 def notifications(win):
     """Nettoyage terminé (nettoyé puis revenu sur la base) et erreur : notifiés, fenêtre pas au premier plan."""
     from eole.backend import vacuum as vb
