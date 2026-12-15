@@ -728,9 +728,16 @@ class MapSection(Gtk.Box):
         clear = Gtk.Button(label=tr("Tout effacer"), css_classes=["flat"], valign=Gtk.Align.CENTER)
         clear.connect("clicked", lambda *_: self.clear_zones())
         self.zones_group.set_header_suffix(clear)
-        from .vacuum import suction_labels
+        from .vacuum import mop_labels, suction_labels
         self.zone_suction = combo_row(tr("Aspiration"), suction_labels(), 1)
         self.zones_group.add(self.zone_suction)
+        # Débit d'eau des zones (demande de Tof : on ne voyait pas lequel partait) : mêmes libellés que le réglage
+        # général, proposé d'après lui à chaque passage en mode Zones tant qu'on n'y a pas touché (`_zone_water_set`).
+        self.zone_water = combo_row(tr("Débit d'eau de la serpillière"), mop_labels(), 1)
+        self._zone_water_set = False
+        self._zone_water_quiet = False
+        self.zone_water.connect("notify::selected", self._zone_water_changed)
+        self.zones_group.add(self.zone_water)
         self.zone_passes = Adw.SpinRow.new_with_range(1, 2, 1)       # X20+ : 2 au plus, comme Xiaomi Home
         self.zone_passes.set_title(tr("Passages"))
         self.zones_group.add(self.zone_passes)
@@ -905,6 +912,8 @@ class MapSection(Gtk.Box):
     def set_mode(self, mode: str):
         self.mode = mode
         self.view.set_mode(mode)
+        if mode == "zones":
+            self._sync_zone_water()
         self.rooms_group.set_visible(mode == "rooms" and bool(self.room_rows))
         self.zones_group.set_visible(mode == "zones")
         self.edit_group.set_visible(mode == "edit")
@@ -948,13 +957,29 @@ class MapSection(Gtk.Box):
             self.zone_rows.append(row)
         self._sync()
 
+    def _zone_water_changed(self, *_):
+        if not self._zone_water_quiet:
+            self._zone_water_set = True
+
+    def _sync_zone_water(self):
+        """Débit proposé pour les zones = le réglage général « Débit d'eau de la serpillière » (Faible / Moyen /
+        Élevé = mop_mode 1 / 2 / 3), tant que l'utilisateur n'a pas choisi lui-même ; ligne cachée sans serpillière,
+        comme le réglage général."""
+        v = self.card.state.values
+        self.zone_water.set_visible(v.get("waterbox", 1) != 0 or "mop_mode" in v)
+        if self._zone_water_set:
+            return
+        mop = v.get("mop_mode")
+        if isinstance(mop, int) and 1 <= mop <= 3:
+            self._zone_water_quiet = True
+            self.zone_water.set_selected(mop - 1)
+            self._zone_water_quiet = False
+
     def default_water(self) -> int:
-        """Eau des zones : la valeur la plus courante des réglages par pièce de l'appli, sinon le débit choisi."""
-        values = [cs[1] for cs in (self.map.cleanset.values() if self.map else []) if len(cs) > 1
-                  and isinstance(cs[1], int)]
-        if values:
-            return max(set(values), key=values.count)
-        return self.card.state.values.get("mop_mode", 2)
+        """Eau des zones envoyée au robot : niveau choisi (0-2) + 2, le même cran de décalage que les réglages par
+        pièce (dreame-vacuum : water_volume + 1). Avant : la valeur la plus courante des réglages par pièce, à
+        défaut mop_mode SANS décalage (un cran de moins que voulu), sans rien montrer."""
+        return self.zone_water.get_selected() + 2
 
     def zone_list(self) -> list:
         m = self.map
@@ -1050,6 +1075,8 @@ class MapSection(Gtk.Box):
 
     def state_changed(self, status):
         self._sync_edit()
+        if self.mode == "zones":
+            self._sync_zone_water()
         if hasattr(self, "restrict_save"):
             self.restrict_save.set_sensitive(self.card.state.online is True and not self._busy_robot())
         self._state_changed(status)

@@ -133,7 +133,10 @@ de Tof) : Éole, le maître des vents, sur l'île flottante duquel abordent Ulys
   (`dreame_map.vivid`), les autres presque effacées (`faded`) — demande de Tof, l'écart doit sauter aux yeux),
   `LoginDialog`. ZONES (demande de Tof) : bouton Pièces / Zones au-dessus de la carte ; en mode Zones, glisser =
   rectangle (`MapView._drag_*`, 30 cm au moins : `dreame_map.MIN_ZONE_MM`, 10 au plus), liste « Zone N · l × h m » avec
-  corbeille, aspiration et passages communs, eau = la valeur la plus courante du cleanset ; action 4.1 statut 19 +
+  corbeille, aspiration, débit d'eau et passages communs — débit (demande de Tof) = ligne « Débit d'eau de la
+  serpillière » (Faible / Moyen / Élevé) proposée d'après le réglage général tant qu'on n'y touche pas, envoyée +1
+  comme le cleanset (`default_water` = choix + 2 ; avant : valeur la plus courante du cleanset, à défaut mop_mode SANS
+  décalage, rien de montré), cachée sans serpillière ; action 4.1 statut 19 +
   {"areas": [[x1, y1, x2, y2 en mm, passages, aspiration, eau]]} (`zone_clean_params`, `image_to_mm` = inverse de
   `to_image`) ; zones effacées toutes seules à la fin comme les pièces ; zones oubliées si la carte change de cadre.
   VALIDÉ chez Tof (« plus précis qu'avec les doigts »). Réglages par pièce dans les deux sens VALIDÉS chez Tof (pris en compte par

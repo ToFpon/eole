@@ -309,6 +309,11 @@ def aspirateur(win):
         yield Wait(0.2)
         check(len(sec.zones) == 1 and len(sec.zone_rows) == 1 and sec.clean_button.get_sensitive(),
               f"zone tracée à la souris, la trop petite ignorée ({len(sec.zones)})")
+        # débit d'eau des zones (demande de Tof) : proposé d'après le réglage général, puis choisi et envoyé
+        mop = card.state.values.get("mop_mode")
+        check(sec.zone_water.get_visible() and (not isinstance(mop, int) or sec.zone_water.get_selected() == mop - 1),
+              f"débit d'eau des zones montré, d'après le réglage général ({mop}, {sec.zone_water.get_selected()})")
+        sec.zone_water.set_selected(2)                       # Élevé
         fake.rooms = None
         fake.props[(2, 1)] = 6
         link.refresh()
@@ -319,6 +324,7 @@ def aspirateur(win):
         check(fake.rooms and fake.rooms[0]["value"] == 19 and areas and len(areas[0]) == 7
               and areas[0][0] < areas[0][2] and areas[0][1] < areas[0][3],
               f"nettoyage de zone envoyé en local ({areas})")
+        check(areas and areas[0][6] == 4, f"débit « Élevé » envoyé pour la zone (eau 4 : {areas})")
         yield Wait(6, until=lambda: card.state.values.get("status") == 1)
         fake.props[(2, 1)] = 6
         link.refresh()
