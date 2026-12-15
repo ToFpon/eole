@@ -27,6 +27,14 @@
   <url type="bugtracker">https://github.com/ToFpon/Eole/issues</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.1.1" date="2026-12-15">
+      <description>
+        <ul>
+          <li>Zone cleaning: choose the mop water flow next to the suction power, suggested from the general setting</li>
+          <li>The water flow sent for zones now matches the chosen level (it could be one level lower)</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.1.0" date="2026-12-10">
       <description>
         <ul>

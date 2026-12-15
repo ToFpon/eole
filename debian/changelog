@@ -1,3 +1,12 @@
+eole (1.1.1~noble1) noble; urgency=medium
+
+  * Nettoyage de zones : choix du débit d'eau de la serpillière sous
+    l'aspiration, proposé d'après le réglage général.
+  * Le débit envoyé pour les zones est bien celui choisi (il pouvait
+    être d'un cran plus faible).
+
+ -- Tof <nourpon@gmail.com>  Tue, 15 Dec 2026 08:51:26 +0000
+
 eole (1.1.0~noble1) noble; urgency=medium
 
   * Fenêtre large : la carte à gauche, la liste du mode choisi (pièces,
