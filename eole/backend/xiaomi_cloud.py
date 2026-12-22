@@ -416,15 +416,18 @@ class XiaomiCloud:
         lst = result.get("list") if isinstance(result, dict) else None
         return [d for d in lst if isinstance(d, dict)] if isinstance(lst, list) else []
 
-    def find_device(self, ip: str = "", model: str = "") -> Optional[dict]:
+    def find_device(self, ip: str = "", model: str = "", token: str = "") -> Optional[dict]:
+        """L'appareil du compte : par son token (l'adresse a pu changer), son adresse, sinon son modèle s'il est le
+        seul de ce modèle."""
         devs = self.devices()
+        for d in devs:
+            if token and str(d.get("token") or "").lower() == token.lower():
+                return d
         for d in devs:
             if ip and d.get("localip") == ip:
                 return d
-        for d in devs:
-            if model and d.get("model") == model:
-                return d
-        return None
+        same = [d for d in devs if model and d.get("model") == model]
+        return same[0] if len(same) == 1 else None
 
     def device_property(self, uid: str, did: str, key: str) -> Any:
         """Dernière valeur connue du cloud d'une propriété (« 6.3 » = nom du fichier de la carte)."""

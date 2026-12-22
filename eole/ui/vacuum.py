@@ -227,6 +227,13 @@ class VacuumCard(Gtk.Box):
             GLib.source_remove(self._volume_timer)
         self._volume_timer = GLib.timeout_add(400, self._send_volume)
 
+    def flush(self):
+        """Réglages attendant leur minuteur : envoyés maintenant (Éole se ferme, page refaite)."""
+        if self._volume_timer:
+            GLib.source_remove(self._volume_timer)
+            self._send_volume()
+        self.map_section.flush()
+
     def _send_volume(self):
         self._volume_timer = 0
         self.page.command(self, "set", ("volume", int(round(self.volume.get_value()))))
@@ -356,6 +363,8 @@ class VacuumPage(Gtk.ScrolledWindow):
             card.set_wide(wide)
 
     def stop(self):
+        for card in self.cards.values() if self.links else ():
+            card.flush()
         for link in self.links.values():
             link.stop()
         self.links = {}
@@ -380,7 +389,9 @@ class VacuumPage(Gtk.ScrolledWindow):
         def show():
             card = self.cards.get(vac_id)
             if card is not None and not ok:
-                toast(card, tr("« {name} » n'a pas répondu à la commande").format(name=shown(card.config.name)))
+                text = (tr("« {name} » a refusé la commande") if err in ("", "device")
+                        else tr("« {name} » n'a pas répondu à la commande"))
+                toast(card, text.format(name=shown(card.config.name)))
                 card.update(card.state)                  # remet les réglages comme avant
             elif card is not None and name == "rooms":
                 toast(card, tr("Nettoyage des pièces lancé"))
@@ -504,7 +515,8 @@ class AddVacuumDialog:
                     model=c.model, models=", ".join(f"{vmodels.label(m)} ({m})" for m in vb.MODELS)),
             }[problem])
             return False
-        configs = [x for x in vb.load_configs() if x.ip != c.ip]
+        # même token = même aspirateur, dont l'adresse a changé : remplacé, pas ajouté en double
+        configs = [x for x in vb.load_configs() if x.ip != c.ip and x.token.lower() != c.token]
         vb.save_configs(configs + [c])
         self.win.close()
         self.on_saved()

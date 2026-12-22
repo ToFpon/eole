@@ -73,10 +73,10 @@ class EoleApp(Adw.Application):
 
     def do_command_line(self, cmd):
         from . import features
-        if cmd.get_options_dict().contains("background") and self.window is None \
-                and features.enabled("background"):
-            self.ensure_window()                 # ouverture de session : lien avec l'aspirateur, fenêtre cachée
-            self._hold()
+        if cmd.get_options_dict().contains("background") and features.enabled("background"):
+            if self.window is None:              # déjà là (lancée par Mentor) : rien à montrer pour autant
+                self.ensure_window()             # ouverture de session : lien avec l'aspirateur, fenêtre cachée
+                self._hold()
         else:
             self.activate()
         return 0
@@ -126,6 +126,10 @@ class EoleApp(Adw.Application):
         self.quit()
 
     def do_shutdown(self):
+        from .backend.vacuum import finish_links
+        if self.window is not None and self.window.vacuum_page is not None:
+            self.window.vacuum_page.stop()       # fin de session : réglages en attente envoyés
+        finish_links()
         if self.tray is not None:
             self.tray.hide()
         if self.control is not None:

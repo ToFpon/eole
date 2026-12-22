@@ -26,8 +26,8 @@ def _fits(value, default) -> bool:
     """Valeur du bon type (un settings.json abîmé ou écrit à la main ne doit rien casser)."""
     if isinstance(default, bool):
         return isinstance(value, bool)
-    if isinstance(default, (int, float)):
-        return isinstance(value, (int, float)) and not isinstance(value, bool)
+    if isinstance(default, int):             # les deux seuls : largeur et hauteur de la fenêtre
+        return isinstance(value, int) and not isinstance(value, bool) and 0 < value < 32768
     return isinstance(value, type(default))
 
 

@@ -54,6 +54,10 @@ class VacuumConfig:
         return "xiaomi:" + self.ip
 
 
+IP_RE = re.compile(r"^\d{1,3}(\.\d{1,3}){3}$")
+TOKEN_RE = re.compile(r"^[0-9a-fA-F]{32}$")
+
+
 def xiaomi_path() -> str:
     import os
     return os.path.join(store.config_dir(), "xiaomi.json")
@@ -66,7 +70,7 @@ def load_configs() -> list[VacuumConfig]:
         if not isinstance(e, dict):
             continue
         vals = [e.get(k) for k in ("name", "ip", "token", "model")]
-        if all(isinstance(v, str) and v.strip() for v in vals):
+        if all(isinstance(v, str) and v.strip() for v in vals) and TOKEN_RE.match(vals[2].strip()):
             out.append(VacuumConfig(*(v.strip() for v in vals)))
     return out
 
@@ -74,10 +78,6 @@ def load_configs() -> list[VacuumConfig]:
 def save_configs(configs: list[VacuumConfig]):
     data = [{"name": c.name, "ip": c.ip, "token": c.token, "model": c.model} for c in configs]
     store.write_private(xiaomi_path(), json.dumps(data, indent=1, ensure_ascii=True).encode())
-
-
-IP_RE = re.compile(r"^\d{1,3}(\.\d{1,3}){3}$")
-TOKEN_RE = re.compile(r"^[0-9a-fA-F]{32}$")
 
 
 def check_config(c: VacuumConfig) -> Optional[str]:
@@ -128,37 +128,48 @@ class VacuumLink(threading.Thread):
         self.done = done                    # (id, commande, réussi, erreur)
         self.state = VacuumState()
         self.commands: queue.Queue = queue.Queue()
-        self._stop = threading.Event()
+        self._stopping = threading.Event()   # pas « _stop » : c'est une méthode de threading.Thread
+        self._lock = threading.Lock()
+        self._todo = 0                       # commandes demandées, pas encore envoyées
 
     def stop(self):
-        self._stop.set()
+        """Arrêt ; les commandes déjà demandées partent quand même (voir `finish_links`)."""
+        self._stopping.set()
         self.commands.put(None)
+
+    def pending(self) -> bool:
+        return self._todo > 0
+
+    def _put(self, kind: str, arg):
+        with self._lock:
+            self._todo += 1
+        self.commands.put((kind, arg))
 
     def refresh(self):
         self.commands.put(("refresh", None))
 
     def action(self, name: str):
-        self.commands.put(("action", name))
+        self._put("action", name)
 
     def set(self, name: str, value):
-        self.commands.put(("set", (name, value)))
+        self._put("set", (name, value))
 
     def save_cleanset(self, cleanset: dict):
         """Réglages par pièce enregistrés DANS l'aspirateur (action 6.2, local) : Xiaomi Home les voit aussi."""
-        self.commands.put(("cleanset", dict(cleanset)))
+        self._put("cleanset", dict(cleanset))
 
     def edit_map(self, what: str, params: list):
         """Modification de la carte enregistrée (action 6.2, local) : `what` = rename / merge / split / restricted
         (rendu tel quel à `done`), `params` = ceux de dreame_map.*_params."""
-        self.commands.put(("mapedit", (what, list(params))))
+        self._put("mapedit", (what, list(params)))
 
     def clean_zones(self, zones: list):
         """[(x1, y1, x2, y2 mm, passages, aspiration, eau)] → nettoyage de ces zones (action 4.1, local)."""
-        self.commands.put(("zones", list(zones)))
+        self._put("zones", list(zones))
 
     def clean_rooms(self, selects: list):
         """[(pièce, passages, aspiration, eau)] → nettoyage de ces pièces (action 4.1, local)."""
-        self.commands.put(("rooms", list(selects)))
+        self._put("rooms", list(selects))
 
     def _read(self):
         props = self.spec["props"]
@@ -199,17 +210,30 @@ class VacuumLink(threading.Thread):
                     self.state.values[name] = value
         except miio.MiioError as e:
             err = e.code
+        finally:
+            with self._lock:
+                self._todo -= 1
         if self.done is not None:
             self.done(self.config.id, arg if kind == "action" else kind if kind in ("rooms", "zones", "cleanset")
                       else arg[0], ok, err)
 
     def run(self):
-        while not self._stop.is_set():
+        self._loop()
+        while True:                          # arrêté : ce qui était demandé part encore
+            try:
+                cmd = self.commands.get_nowait()
+            except queue.Empty:
+                return
+            if cmd is not None and cmd[0] != "refresh":
+                self._run_command(*cmd)
+
+    def _loop(self):
+        while not self._stopping.is_set():
             self._read()
             working = self.state.values.get("status") in self.spec["working"]
             wait = self.FAST if working or not self.state.online else self.SLOW
             deadline = time.monotonic() + wait
-            while not self._stop.is_set():
+            while not self._stopping.is_set():
                 try:
                     cmd = self.commands.get(timeout=max(0.05, deadline - time.monotonic()))
                 except queue.Empty:
@@ -222,3 +246,11 @@ class VacuumLink(threading.Thread):
                 self._run_command(kind, arg)
                 time.sleep(0.8)              # l'appareil change d'état un peu après
                 break
+
+
+def finish_links(timeout: float = 3.0):
+    """En quittant : laisse partir les commandes déjà demandées (réglage changé juste avant « Quitter »)."""
+    deadline = time.monotonic() + timeout
+    links = [t for t in threading.enumerate() if isinstance(t, VacuumLink)]
+    while time.monotonic() < deadline and any(t.pending() for t in links):
+        time.sleep(0.05)

@@ -105,6 +105,8 @@ class Control:
             return False, tr("Aucun aspirateur") if not key else tr("Aspirateur inconnu : « {0} »").format(key)
         if action not in VACUUM_ACTIONS:
             return False, tr("Action inconnue : « {0} »").format(action)
+        if card.state.online is False:
+            return False, tr("« {0} » est injoignable").format(card.config.name)
         card.page.command(card, "action", action)
         return True, {"start": tr("« {0} » : nettoyage lancé"), "stop": tr("« {0} » : en pause"),
                       "dock": tr("« {0} » : retour à la base"), "locate": tr("« {0} » : où es-tu ?")
@@ -115,6 +117,8 @@ class Control:
         card = self._vacuum(key)
         if card is None:
             return False, tr("Aucun aspirateur") if not key else tr("Aspirateur inconnu : « {0} »").format(key)
+        if card.state.online is False:
+            return False, tr("« {0} » est injoignable").format(card.config.name)
         ms = getattr(card, "map_section", None)
         m = ms.map if ms is not None else None
         if m is None or not m.rooms:
@@ -126,8 +130,7 @@ class Control:
             (ids.append(hit[0]) if hit else unknown.append(want))
         if unknown or not ids:
             return False, tr("Pièce inconnue : {0}").format(", ".join(f"« {u} »" for u in unknown) or "—")
-        if ms.mode != "rooms":
-            ms.set_mode("rooms")
+        ms.rooms_mode.set_active(True)           # le bouton suit : l'écran montre bien le mode « Pièces »
         ms.selected = set(ids)
         ms._sync()
         ms.clean()
