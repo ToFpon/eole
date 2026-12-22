@@ -27,6 +27,18 @@
   <url type="bugtracker">https://github.com/ToFpon/Eole/issues</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.1.2" date="2026-12-22">
+      <description>
+        <ul>
+          <li>Walls, restricted areas and room settings changed in Xiaomi Home are kept when saving from Éole</li>
+          <li>A wall drawn while saving or a setting changed just before quitting is no longer lost</li>
+          <li>“Merge with” keeps the chosen room</li>
+          <li>Mentor: a vacuum that cannot be reached is reported as such</li>
+          <li>Several vacuums: each one has its own map; address changed: replaced, not added twice</li>
+          <li>A damaged file no longer keeps Éole from opening</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.1.1" date="2026-12-15">
       <description>
         <ul>

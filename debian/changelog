@@ -1,3 +1,17 @@
+eole (1.1.2~noble1) noble; urgency=medium
+
+  * Murs, zones interdites et réglages par pièce changés dans Xiaomi
+    Home : gardés quand on enregistre depuis Éole.
+  * Mur tracé pendant l'enregistrement, réglage changé juste avant de
+    quitter : plus rien de perdu.
+  * « Fusionner avec » garde la pièce choisie.
+  * Mentor : un aspirateur injoignable est annoncé comme tel.
+  * Plusieurs aspirateurs : chacun sa carte ; adresse changée :
+    remplacé, pas ajouté en double.
+  * Un fichier abîmé n'empêche plus Éole de s'ouvrir.
+
+ -- Tof <nourpon@gmail.com>  Tue, 22 Dec 2026 06:54:17 +0000
+
 eole (1.1.1~noble1) noble; urgency=medium
 
   * Nettoyage de zones : choix du débit d'eau de la serpillière sous
