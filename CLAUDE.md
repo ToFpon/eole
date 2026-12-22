@@ -199,6 +199,24 @@ Captures : `LANGUAGE=fr xvfb-run -a -s "-screen 0 1400x1100x24" python3.12 tools
 --scroll=1500`), light (`--map --rooms=1,3 --scroll=380`) ; README `docs/captures/` en français (aspirateur, carte,
 editeur).
 
+## Chasse de décembre 2026 (tests `test_hunt`, `chasse_decembre` d'ui_smoke : ils échouent sur la 1.1.1)
+
+- « vw » (murs, zones interdites) et « customeClean » (réglages par pièce) remplacent TOUT dans le robot : partis d'une
+  vieille carte, ils effaçaient un mur ajouté ou un réglage changé entre-temps dans Xiaomi Home. Avant d'enregistrer, la
+  carte du moment est redemandée (`MapSection._fresh`, sans sauvegarde) et seuls NOS changements y sont reportés
+  (`dreame_map.merge_shapes`, `_with_changes`). Sans compte ou sans réponse : envoyé tel quel, comme avant. Champ « vw »
+  absent de la carte reçue (`has_vw` faux) : pas pris pour « aucun mur ». PAS ESSAYÉ sur un vrai X20+.
+- Mur tracé entre « Enregistrer » et la réponse du robot : reste à enregistrer (`_restrict_sent`).
+- Quitter juste après un réglage : il part quand même (`flush`, `VacuumLink` vide sa file, `finish_links` 3 s au plus).
+  PIÈGE : ne jamais nommer `_stop` un attribut d'un `threading.Thread` (join plantait).
+- Plusieurs aspirateurs : chacun SA carte sauvegardée (`latest(ip, alone)`, champ « ip ») et son appareil du compte
+  (`find_device` par token) ; avant, la dernière carte servait pour tous.
+- Liste « Fusionner avec » refaite à chaque relecture : elle revenait à la première pièce (`_merge_choices`).
+- Mentor : robot injoignable annoncé (avant : « nettoyage lancé ») ; mode « Pièces » montré.
+- Suivi en direct : carte sans pièces ignorée ; session Xiaomi refusée → il s'arrête (`_live_refused`).
+- Token ou sauvegarde abîmés dans un fichier : Éole ne s'ouvrait plus. Adresse changée (même token) : remplacé, pas en
+  double. `autostart.enabled()` lit « Hidden=true ». « --background » avec Éole déjà là : la fenêtre ne surgit plus.
+
 ## Publication (comme Moly)
 
 Paquet, commande et module : `eole` (nom libre chez Debian et Ubuntu, vérifié le 09/12/2026). PPA `ppa:nourpon/eole`

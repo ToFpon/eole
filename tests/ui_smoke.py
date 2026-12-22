@@ -603,6 +603,125 @@ def arriere_plan(win):
 
 
 @step
+def chasse_decembre(win):
+    """Défauts de la 1.1.1 (décembre 2026), contre le vrai protocole et de fausses cartes."""
+    import copy
+    from eole.backend import vacuum_maps, xiaomi_cloud as xc
+    from eole.ui import vacuum as uv
+    fake = FAKE[0]
+    card = next(iter(win.vacuum_page.cards.values()))
+    sec, page = card.map_section, win.vacuum_page
+    link = page.links[card.config.id]
+    sec.refresh = lambda: None
+    fake.silent = False
+    fake.props[(2, 1)] = 6
+    link.refresh()
+    yield Wait(9, until=lambda: card.state.online is True and card.state.values.get("status") == 6)
+    # liste « Fusionner avec » : le choix ne revient plus à la première pièce à chaque relecture
+    m = copy.deepcopy(sec.map)
+    m.rooms[3] = copy.deepcopy(m.rooms[2])
+    m.rooms[3].id, m.rooms[3].name = 3, "Bureau"
+    m.rooms[1].neighbors = (2, 3)
+    m.cleanset = {1: [2, 4, 2, 1, 2, 0], 2: [1, 3, 1, 2, 2, 0], 3: [1, 3, 1, 3, 2, 0]}
+    sec.set_map(m, sec.map_path)
+    sec.edit_mode.set_active(True)
+    sec.toggle(1)
+    sec.merge_row.set_selected(1)
+    card.update(card.state)
+    check(sec.merge_row.get_selected() == 1, "fusionner avec : la pièce choisie reste choisie à la relecture suivante")
+    # Mentor : le bouton du mode suit ; robot injoignable annoncé
+    app.control.vacuum_rooms("", ["Bureau"])
+    check(sec.rooms_mode.get_active() and sec.mode == "rooms", "Mentor : l'écran passe vraiment en mode Pièces")
+    yield Wait(6, until=lambda: card.state.values.get("status") == 1)
+    fake.props[(2, 1)] = 6
+    link.refresh()
+    yield Wait(6, until=lambda: card.state.values.get("status") == 6)
+    good, card.state = card.state, type(card.state)({}, False)
+    check(not app.control.vacuum("", "start")[0] and not app.control.vacuum_rooms("", ["Bureau"])[0],
+          "Mentor : aspirateur injoignable, pas de « nettoyage lancé »")
+    card.state = good
+    # réglages et murs changés entre-temps dans Xiaomi Home : gardés
+    robot = copy.deepcopy(m)
+    robot.cleanset[2] = [3, 4, 2, 2, 0, 0]
+    robot.walls = [list(w) for w in m.walls] + [[900, 0, 900, 700]]
+    robot.has_vw = True
+    page.cloud = object()
+    old_fetch = vacuum_maps.fetch
+    vacuum_maps.fetch = lambda *a, **k: (copy.deepcopy(robot), "")
+    try:
+        n0 = len(fake.map_updates)
+        sec.room_rows[1][2]["suction"].set_selected(0)
+        yield Wait(6, until=lambda: len(fake.map_updates) > n0)
+        sent = json.loads(fake.map_updates[-1][0]["value"]).get("customeClean", [])
+        check([1, 0, 4, 2, 2, 0] in sent and [2, 3, 4, 2, 0, 0] in sent,
+              f"réglage d'une pièce : ceux des autres, changés dans Xiaomi Home, sont gardés ({sent})")
+        n0 = len(fake.map_updates)
+        sec.add_shape("wall", (0, 0, 3, 0))
+        mine, expected = sec.walls[-1], len(sec.walls) + 1
+        sec.save_restricted()
+        yield Wait(6, until=lambda: len(fake.map_updates) > n0)
+        sent = json.loads(fake.map_updates[-1][0]["value"]).get("vw", {}).get("line", [])
+        check([900, 0, 900, 700] in sent and mine in sent and len(sent) == expected,
+              f"mur ajouté : celui posé dans Xiaomi Home entre-temps n'est pas effacé ({sent})")
+        yield Wait(4, until=lambda: not sec.restrict_dirty)
+        # tracé entre l'enregistrement et la réponse du robot
+        sec.add_shape("wall", (0, 1, 3, 1))
+        sec._restrict_wait = True
+        sec._send_restricted()
+        sec.add_shape("wall", (0, 2, 3, 2))
+        yield Wait(4, until=lambda: sec._restrict_sent is None)
+        check(sec.restrict_dirty and len(sec.walls) == len(sec.map.walls) + 1,
+              "mur tracé pendant l'enregistrement : reste à enregistrer")
+        sec.cancel_restricted()
+        # carte du moment sans pièces : l'ancienne reste à l'écran
+        empty = copy.deepcopy(robot)
+        empty.rooms, empty.width = {}, empty.width + 1
+        sec._live_fetched((empty, ""), None)
+        check(sec.map_box.get_visible() and sec.map.rooms, "suivi en direct : une carte sans pièces n'efface pas la carte")
+        # session Xiaomi refusée : le suivi n'insiste pas
+        calls = []
+
+        def refused(*a, **k):
+            calls.append(1)
+            raise xc.CloudError("auth", "expired")
+        vacuum_maps.fetch = refused
+        sec.LIVE_SECONDS = 1
+        fake.props[(2, 1)] = 1
+        link.refresh()
+        yield Wait(6, until=lambda: calls)
+        yield Wait(2.5)
+        check(len(calls) == 1, f"session refusée : une seule demande, pas une toutes les 8 s ({len(calls)})")
+    finally:
+        vacuum_maps.fetch = old_fetch
+        page.cloud = None
+    # commande refusée par le robot ≠ pas de réponse
+    said = []
+    old_toast, uv.toast = uv.toast, lambda _w, text, *a, **k: said.append(text)
+    page._done(card.config.id, "merge", False, "device")
+    page._done(card.config.id, "merge", False, "timeout")
+    yield Wait(0.3)
+    uv.toast = old_toast
+    check(len(set(said)) == 2, f"refusé et sans réponse : deux messages ({said})")
+    # réglage changé juste avant de fermer (page refaite) : envoyé quand même
+    card.volume.set_value(35)
+    sec.room_rows[3][2]["passes"].set_value(2)
+    n0 = len(fake.map_updates)
+    win.reload_vacuums()
+    yield Wait(6, until=lambda: fake.props.get((7, 1)) == 35 and len(fake.map_updates) > n0)
+    check(fake.props.get((7, 1)) == 35 and len(fake.map_updates) > n0, "réglage changé juste avant de fermer : pas perdu")
+    # adresse changée : même token = même aspirateur
+    from eole.backend import vacuum as vb
+    c = vb.load_configs()[0]
+    d = uv.AddVacuumDialog(win, lambda: None)
+    for row, text in ((d.name, "X20+ bis"), (d.ip, "127.0.0.2"), (d.token, c.token), (d.model, c.model)):
+        row.set_text(text)
+    d.save()
+    check([x.ip for x in vb.load_configs()] == ["127.0.0.2"], "adresse changée : remplacé, pas ajouté en double")
+    vb.save_configs([c])
+    yield Wait(0.2)
+
+
+@step
 def retrait(win):
     from eole.ui.preferences import PreferencesWindow
     p = PreferencesWindow(win)

@@ -12,44 +12,44 @@ msgstr ""
 msgid "Démarrer sans fenêtre, dans la barre du haut"
 msgstr "Ohne Fenster starten, in der oberen Leiste"
 
-#: eole/app.py:168 eole/control.py:105 eole/control.py:117
+#: eole/app.py:172 eole/control.py:105 eole/control.py:119
 #: eole/ui/preferences.py:95
 msgid "Aucun aspirateur"
 msgstr "Kein Saugroboter"
 
-#: eole/app.py:202
+#: eole/app.py:206
 msgid "Carte et protocole"
 msgstr "Karte und Protokoll"
 
-#: eole/app.py:205
+#: eole/app.py:209
 msgid "Remerciements"
 msgstr "Dank"
 
-#: eole/app.py:200
+#: eole/app.py:204
 msgid "Votre aspirateur robot Xiaomi, piloté en local, avec sa carte"
 msgstr "Ihr Xiaomi-Saugroboter, lokal gesteuert, mit seiner Karte"
 
-#: eole/app.py:179
+#: eole/app.py:183
 msgid "Afficher Éole"
 msgstr "Éole anzeigen"
 
-#: eole/app.py:180 eole/ui/window.py:51
+#: eole/app.py:184 eole/ui/window.py:51
 msgid "Quitter"
 msgstr "Beenden"
 
-#: eole/app.py:177 eole/ui/vacuum.py:83
+#: eole/app.py:181 eole/ui/vacuum.py:83
 msgid "Nettoyer"
 msgstr "Reinigen"
 
-#: eole/app.py:178 eole/ui/vacuum.py:26 eole/ui/vacuum.py:85
+#: eole/app.py:182 eole/ui/vacuum.py:26 eole/ui/vacuum.py:85
 msgid "Retour à la base"
 msgstr "Kehrt zur Station zurück"
 
-#: eole/control.py:121
+#: eole/control.py:125
 msgid "Pas encore de carte : ouvrez Éole et actualisez la carte"
 msgstr "Noch keine Karte: Öffnen Sie Éole und aktualisieren Sie die Karte"
 
-#: eole/control.py:135
+#: eole/control.py:138
 msgid "« {0} » : nettoyage de {1}"
 msgstr "„{0}“: reinigt {1}"
 
@@ -57,27 +57,31 @@ msgstr "„{0}“: reinigt {1}"
 msgid "Action inconnue : « {0} »"
 msgstr "Unbekannte Aktion: „{0}“"
 
-#: eole/control.py:128
+#: eole/control.py:109 eole/control.py:121
+msgid "« {0} » est injoignable"
+msgstr "„{0}“ ist nicht erreichbar"
+
+#: eole/control.py:132
 msgid "Pièce inconnue : {0}"
 msgstr "Unbekannter Raum: {0}"
 
-#: eole/control.py:105 eole/control.py:117
+#: eole/control.py:105 eole/control.py:119
 msgid "Aspirateur inconnu : « {0} »"
 msgstr "Unbekannter Saugroboter: „{0}“"
 
-#: eole/control.py:109
+#: eole/control.py:111
 msgid "« {0} » : nettoyage lancé"
 msgstr "„{0}“: Reinigung gestartet"
 
-#: eole/control.py:109
+#: eole/control.py:111
 msgid "« {0} » : en pause"
 msgstr "„{0}“: pausiert"
 
-#: eole/control.py:110
+#: eole/control.py:112
 msgid "« {0} » : retour à la base"
 msgstr "„{0}“: zurück zur Station"
 
-#: eole/control.py:110
+#: eole/control.py:112
 msgid "« {0} » : où es-tu ?"
 msgstr "„{0}“: wo bist du?"
 
@@ -182,7 +186,7 @@ msgid ""
 msgstr ""
 "Jede Funktion wird sofort ein- oder ausgeschaltet, ohne Éole neu zu starten"
 
-#: eole/ui/preferences.py:89 eole/ui/vacuum_map.py:1217
+#: eole/ui/preferences.py:89 eole/ui/vacuum_map.py:1364
 msgid "Retirer"
 msgstr "Entfernen"
 
@@ -218,7 +222,7 @@ msgstr "Mittel"
 msgid "Élevé"
 msgstr "Hoch"
 
-#: eole/ui/vacuum.py:31 eole/ui/vacuum.py:237
+#: eole/ui/vacuum.py:31 eole/ui/vacuum.py:248
 msgid "Pas encore de nouvelles"
 msgstr "Noch keine Meldung"
 
@@ -226,16 +230,16 @@ msgstr "Noch keine Meldung"
 msgid "{h} h {m:02d}"
 msgstr "{h} Std. {m:02d}"
 
-#: eole/ui/vacuum.py:110 eole/ui/vacuum_map.py:38 eole/ui/vacuum_map.py:693
-#: eole/ui/vacuum_map.py:767
+#: eole/ui/vacuum.py:110 eole/ui/vacuum_map.py:38 eole/ui/vacuum_map.py:737
+#: eole/ui/vacuum_map.py:844
 msgid "Aspiration"
 msgstr "Saugkraft"
 
-#: eole/ui/vacuum.py:114
+#: eole/ui/vacuum.py:114 eole/ui/vacuum_map.py:741
 msgid "Débit d'eau de la serpillière"
 msgstr "Wassermenge des Wischmopps"
 
-#: eole/ui/vacuum.py:235 eole/ui/vacuum.py:250
+#: eole/ui/vacuum.py:246 eole/ui/vacuum.py:261
 msgid "Injoignable"
 msgstr "Nicht erreichbar"
 
@@ -387,20 +391,20 @@ msgstr "Letzte Reinigung"
 msgid "Depuis la mise en service"
 msgstr "Seit Inbetriebnahme"
 
-#: eole/ui/vacuum.py:418
+#: eole/ui/vacuum.py:437
 msgid "Ajouter un aspirateur Xiaomi"
 msgstr "Xiaomi-Saugroboter hinzufügen"
 
-#: eole/ui/vacuum.py:422 eole/ui/vacuum_map.py:471 eole/ui/vacuum_map.py:1088
-#: eole/ui/vacuum_map.py:1106
+#: eole/ui/vacuum.py:441 eole/ui/vacuum_map.py:471 eole/ui/vacuum_map.py:1232
+#: eole/ui/vacuum_map.py:1250
 msgid "Annuler"
 msgstr "Abbrechen"
 
-#: eole/ui/vacuum.py:425
+#: eole/ui/vacuum.py:444
 msgid "Ajouter"
 msgstr "Hinzufügen"
 
-#: eole/ui/vacuum.py:432
+#: eole/ui/vacuum.py:451
 msgid ""
 "Le token se récupère une fois avec votre compte Xiaomi, par exemple avec « "
 "Xiaomi Cloud Tokens Extractor ». Ensuite, tout passe en local. Donnez à "
@@ -410,35 +414,35 @@ msgstr ""
 "„Xiaomi Cloud Tokens Extractor“. Danach läuft alles lokal. Geben Sie dem "
 "Saugroboter eine feste IP-Adresse in Ihrem Router."
 
-#: eole/ui/vacuum.py:435
+#: eole/ui/vacuum.py:454
 msgid "Coller la sortie de l'extracteur"
 msgstr "Ausgabe des Extractors einfügen"
 
-#: eole/ui/vacuum.py:436
+#: eole/ui/vacuum.py:455
 msgid "Les lignes NAME, IP, TOKEN et MODEL remplissent les champs"
 msgstr "Die Zeilen NAME, IP, TOKEN und MODEL füllen die Felder aus"
 
-#: eole/ui/vacuum.py:438
+#: eole/ui/vacuum.py:457
 msgid "Coller"
 msgstr "Einfügen"
 
-#: eole/ui/vacuum.py:443
+#: eole/ui/vacuum.py:462
 msgid "Nom"
 msgstr "Name"
 
-#: eole/ui/vacuum.py:444
+#: eole/ui/vacuum.py:463
 msgid "Adresse IP"
 msgstr "IP-Adresse"
 
-#: eole/ui/vacuum.py:445
+#: eole/ui/vacuum.py:464
 msgid "Token (32 caractères)"
 msgstr "Token (32 Zeichen)"
 
-#: eole/ui/vacuum.py:446
+#: eole/ui/vacuum.py:465
 msgid "Modèle"
 msgstr "Modell"
 
-#: eole/ui/vacuum.py:470
+#: eole/ui/vacuum.py:489
 msgid "Aucune ligne NAME, IP, TOKEN ou MODEL dans le presse-papiers"
 msgstr "Keine Zeile NAME, IP, TOKEN oder MODEL in der Zwischenablage"
 
@@ -446,65 +450,69 @@ msgstr "Keine Zeile NAME, IP, TOKEN oder MODEL in der Zwischenablage"
 msgid "État {code}"
 msgstr "Zustand {code}"
 
-#: eole/ui/vacuum.py:142 eole/ui/vacuum.py:270
+#: eole/ui/vacuum.py:142 eole/ui/vacuum.py:281
 msgid "Lancer"
 msgstr "Ausführen"
 
-#: eole/ui/vacuum.py:251
-msgid "Le token est refusé : récupérez-le de nouveau"
-msgstr "Das Token wird abgelehnt: rufen Sie es erneut ab"
+#: eole/ui/vacuum.py:392
+msgid "« {name} » a refusé la commande"
+msgstr "„{name}“ hat den Befehl abgelehnt"
 
-#: eole/ui/vacuum.py:378
-msgid "Nettoyage des pièces lancé"
-msgstr "Raumreinigung gestartet"
-
-#: eole/ui/vacuum.py:491
-msgid "Donnez-lui un nom"
-msgstr "Geben Sie ihm einen Namen"
-
-#: eole/ui/vacuum.py:492
-msgid "Adresse IP invalide (par exemple 192.168.0.40)"
-msgstr "Ungültige IP-Adresse (zum Beispiel 192.168.0.40)"
-
-#: eole/ui/vacuum.py:493
-msgid "Le token fait 32 caractères (chiffres et lettres de a à f)"
-msgstr "Das Token hat 32 Zeichen (Ziffern und Buchstaben a bis f)"
-
-#: eole/ui/vacuum.py:260 eole/ui/window.py:125
-msgid "Erreur n° {n}"
-msgstr "Fehler Nr. {n}"
-
-#: eole/ui/vacuum.py:375
+#: eole/ui/vacuum.py:393
 msgid "« {name} » n'a pas répondu à la commande"
 msgstr "„{name}“ hat auf den Befehl nicht reagiert"
 
-#: eole/ui/vacuum.py:380
+#: eole/ui/vacuum.py:262
+msgid "Le token est refusé : récupérez-le de nouveau"
+msgstr "Das Token wird abgelehnt: rufen Sie es erneut ab"
+
+#: eole/ui/vacuum.py:397
+msgid "Nettoyage des pièces lancé"
+msgstr "Raumreinigung gestartet"
+
+#: eole/ui/vacuum.py:510
+msgid "Donnez-lui un nom"
+msgstr "Geben Sie ihm einen Namen"
+
+#: eole/ui/vacuum.py:511
+msgid "Adresse IP invalide (par exemple 192.168.0.40)"
+msgstr "Ungültige IP-Adresse (zum Beispiel 192.168.0.40)"
+
+#: eole/ui/vacuum.py:512
+msgid "Le token fait 32 caractères (chiffres et lettres de a à f)"
+msgstr "Das Token hat 32 Zeichen (Ziffern und Buchstaben a bis f)"
+
+#: eole/ui/vacuum.py:271 eole/ui/window.py:125
+msgid "Erreur n° {n}"
+msgstr "Fehler Nr. {n}"
+
+#: eole/ui/vacuum.py:399
 msgid "Nettoyage des zones lancé"
 msgstr "Zonenreinigung gestartet"
 
-#: eole/ui/vacuum.py:252
+#: eole/ui/vacuum.py:263
 msgid "Vérifiez qu'il est allumé et que son adresse ({ip}) n'a pas changé"
 msgstr ""
 "Prüfen Sie, ob er eingeschaltet ist und seine Adresse ({ip}) sich nicht "
 "geändert hat"
 
-#: eole/ui/vacuum.py:263
+#: eole/ui/vacuum.py:274
 msgid "Batterie {pct} %"
 msgstr "Batterie {pct} %"
 
-#: eole/ui/vacuum.py:270
+#: eole/ui/vacuum.py:281
 msgid "Arrêter"
 msgstr "Anhalten"
 
-#: eole/ui/vacuum.py:270
+#: eole/ui/vacuum.py:281
 msgid "Reprendre"
 msgstr "Fortsetzen"
 
-#: eole/ui/vacuum.py:382
+#: eole/ui/vacuum.py:401
 msgid "Réglages des pièces enregistrés dans l'aspirateur"
 msgstr "Raumeinstellungen im Saugroboter gespeichert"
 
-#: eole/ui/vacuum.py:494
+#: eole/ui/vacuum.py:513
 msgid ""
 "Modèle « {model} » pas encore pris en charge. Pris en charge : {models}. "
 "Pour ajouter le vôtre, ouvrez une demande sur GitHub (ToFpon/Eole)"
@@ -512,7 +520,7 @@ msgstr ""
 "Modell „{model}“ wird noch nicht unterstützt. Unterstützt: {models}. Um "
 "Ihres hinzuzufügen, eröffnen Sie ein Issue auf GitHub (ToFpon/Eole)"
 
-#: eole/ui/vacuum.py:297
+#: eole/ui/vacuum.py:308
 msgid "{n} nettoyage"
 msgid_plural "{n} nettoyages"
 msgstr[0] "{n} Reinigung"
@@ -534,11 +542,11 @@ msgstr "Server"
 msgid "Valider"
 msgstr "Bestätigen"
 
-#: eole/ui/vacuum_map.py:696 eole/ui/vacuum_map.py:774
+#: eole/ui/vacuum_map.py:747 eole/ui/vacuum_map.py:851
 msgid "Passages"
 msgstr "Durchgänge"
 
-#: eole/ui/vacuum_map.py:1105
+#: eole/ui/vacuum_map.py:1249
 msgid ""
 "Les deux pièces n'en feront plus qu'une. Pour revenir en arrière, il faudra "
 "la diviser de nouveau."
@@ -546,7 +554,7 @@ msgstr ""
 "Die beiden Räume werden zu einem. Um das rückgängig zu machen, muss er "
 "wieder geteilt werden."
 
-#: eole/ui/vacuum_map.py:1119
+#: eole/ui/vacuum_map.py:1263
 msgid ""
 "La pièce sera coupée en deux le long de la ligne tracée ; la nouvelle pièce "
 "recevra un nom par défaut."
@@ -554,11 +562,11 @@ msgstr ""
 "Der Raum wird entlang der gezeichneten Linie geteilt; der neue Raum erhält "
 "einen Standardnamen."
 
-#: eole/ui/vacuum_map.py:1305
+#: eole/ui/vacuum_map.py:1484
 msgid "Carte à jour, sauvegardée"
 msgstr "Karte aktualisiert und gesichert"
 
-#: eole/ui/vacuum_map.py:1311
+#: eole/ui/vacuum_map.py:1490
 msgid "Déconnecté du compte Xiaomi (les cartes sauvegardées restent)"
 msgstr "Vom Xiaomi-Konto abgemeldet (gesicherte Karten bleiben)"
 
@@ -604,31 +612,31 @@ msgstr "Code"
 msgid "Compte ou mot de passe refusé"
 msgstr "Konto oder Passwort abgelehnt"
 
-#: eole/ui/vacuum_map.py:617
+#: eole/ui/vacuum_map.py:654 eole/ui/vacuum_map.py:715
 msgid "Carte et pièces"
 msgstr "Karte und Räume"
 
-#: eole/ui/vacuum_map.py:622
+#: eole/ui/vacuum_map.py:659
 msgid "Actualiser la carte (compte Xiaomi)"
 msgstr "Karte aktualisieren (Xiaomi-Konto)"
 
-#: eole/ui/vacuum_map.py:625
+#: eole/ui/vacuum_map.py:662
 msgid "Plus"
 msgstr "Mehr"
 
-#: eole/ui/vacuum_map.py:628
+#: eole/ui/vacuum_map.py:665
 msgid "Ouvrir le dossier des sauvegardes"
 msgstr "Sicherungsordner öffnen"
 
-#: eole/ui/vacuum_map.py:629
+#: eole/ui/vacuum_map.py:666
 msgid "Se déconnecter du compte Xiaomi"
 msgstr "Vom Xiaomi-Konto abmelden"
 
-#: eole/ui/vacuum_map.py:638
+#: eole/ui/vacuum_map.py:675
 msgid "Afficher la carte et nettoyer pièce par pièce"
 msgstr "Karte anzeigen und Raum für Raum reinigen"
 
-#: eole/ui/vacuum_map.py:639
+#: eole/ui/vacuum_map.py:676
 msgid ""
 "L'aspirateur ne donne sa carte que par votre compte Xiaomi ; ensuite, le "
 "nettoyage des pièces passe en local"
@@ -636,76 +644,76 @@ msgstr ""
 "Der Saugroboter gibt seine Karte nur über Ihr Xiaomi-Konto heraus; die "
 "Raumreinigung läuft danach lokal"
 
-#: eole/ui/vacuum_map.py:641
+#: eole/ui/vacuum_map.py:678
 msgid "Se connecter…"
 msgstr "Anmelden…"
 
-#: eole/ui/vacuum_map.py:653
+#: eole/ui/vacuum_map.py:690
 msgid "Zoomer (molette)"
 msgstr "Vergrößern (Mausrad)"
 
-#: eole/ui/vacuum_map.py:654
+#: eole/ui/vacuum_map.py:691
 msgid "Dézoomer"
 msgstr "Verkleinern"
 
-#: eole/ui/vacuum_map.py:655
+#: eole/ui/vacuum_map.py:692
 msgid "Carte entière"
 msgstr "Ganze Karte"
 
-#: eole/ui/vacuum_map.py:663 eole/ui/vacuum_map.py:680
+#: eole/ui/vacuum_map.py:700 eole/ui/vacuum_map.py:724
 msgid "Pièces"
 msgstr "Räume"
 
-#: eole/ui/vacuum_map.py:664 eole/ui/vacuum_map.py:687
+#: eole/ui/vacuum_map.py:701 eole/ui/vacuum_map.py:731
 msgid "Zones"
 msgstr "Zonen"
 
-#: eole/ui/vacuum_map.py:665
+#: eole/ui/vacuum_map.py:702
 msgid "Modifier"
 msgstr "Bearbeiten"
 
-#: eole/ui/vacuum_map.py:666
+#: eole/ui/vacuum_map.py:703
 msgid "Renommer, fusionner ou diviser les pièces"
 msgstr "Räume umbenennen, zusammenführen oder teilen"
 
-#: eole/ui/vacuum_map.py:667
+#: eole/ui/vacuum_map.py:704
 msgid "Interdits"
 msgstr "Sperren"
 
-#: eole/ui/vacuum_map.py:668 eole/ui/vacuum_map.py:1133
+#: eole/ui/vacuum_map.py:705 eole/ui/vacuum_map.py:1277
 msgid "Murs virtuels et zones interdites"
 msgstr "Virtuelle Wände und Sperrzonen"
 
-#: eole/ui/vacuum_map.py:680
+#: eole/ui/vacuum_map.py:724
 msgid "Cochez les pièces à nettoyer, ou cliquez dessus sur la carte"
 msgstr ""
 "Haken Sie die zu reinigenden Räume an oder klicken Sie sie auf der Karte an"
 
-#: eole/ui/vacuum_map.py:689
+#: eole/ui/vacuum_map.py:733
 msgid "Tout effacer"
 msgstr "Alle löschen"
 
-#: eole/ui/vacuum_map.py:701 eole/ui/vacuum_map.py:839
+#: eole/ui/vacuum_map.py:752 eole/ui/vacuum_map.py:956
 msgid "Nettoyer les pièces choisies"
 msgstr "Gewählte Räume reinigen"
 
-#: eole/ui/vacuum_map.py:764
+#: eole/ui/vacuum_map.py:841
 msgid "Mode"
 msgstr "Modus"
 
-#: eole/ui/vacuum_map.py:770
+#: eole/ui/vacuum_map.py:847
 msgid "Sortie d'eau pour le lavage"
 msgstr "Wasserabgabe beim Wischen"
 
-#: eole/ui/vacuum_map.py:835
+#: eole/ui/vacuum_map.py:952
 msgid "Nettoyer les zones"
 msgstr "Zonen reinigen"
 
-#: eole/ui/vacuum_map.py:1020
+#: eole/ui/vacuum_map.py:1160
 msgid "Modifier la carte"
 msgstr "Karte bearbeiten"
 
-#: eole/ui/vacuum_map.py:1021
+#: eole/ui/vacuum_map.py:1161
 msgid ""
 "Cliquez sur une pièce pour la choisir ; pour la diviser, tracez une ligne "
 "qui la traverse. Les changements sont enregistrés dans l'aspirateur : Xiaomi "
@@ -715,44 +723,44 @@ msgstr ""
 "Linie quer hindurch. Die Änderungen werden im Saugroboter gespeichert: "
 "Xiaomi Home sieht sie auch."
 
-#: eole/ui/vacuum_map.py:1025
+#: eole/ui/vacuum_map.py:1165
 msgid "Renommer…"
 msgstr "Umbenennen…"
 
-#: eole/ui/vacuum_map.py:1029
+#: eole/ui/vacuum_map.py:1169
 msgid "Fusionner avec"
 msgstr "Zusammenführen mit"
 
-#: eole/ui/vacuum_map.py:1030
+#: eole/ui/vacuum_map.py:1170
 msgid "Fusionner…"
 msgstr "Zusammenführen…"
 
-#: eole/ui/vacuum_map.py:1035 eole/ui/vacuum_map.py:1121
+#: eole/ui/vacuum_map.py:1176 eole/ui/vacuum_map.py:1265
 msgid "Diviser"
 msgstr "Teilen"
 
-#: eole/ui/vacuum_map.py:1036
+#: eole/ui/vacuum_map.py:1177
 msgid "Diviser…"
 msgstr "Teilen…"
 
-#: eole/ui/vacuum_map.py:1053
+#: eole/ui/vacuum_map.py:1194
 msgid "Aucune pièce choisie"
 msgstr "Kein Raum ausgewählt"
 
-#: eole/ui/vacuum_map.py:1054
+#: eole/ui/vacuum_map.py:1195
 msgid "Cliquez sur une pièce de la carte"
 msgstr "Klicken Sie auf einen Raum der Karte"
 
-#: eole/ui/vacuum_map.py:1069
+#: eole/ui/vacuum_map.py:1213
 msgid "Ligne tracée : elle coupera la pièce en deux"
 msgstr "Linie gezeichnet: Sie teilt den Raum in zwei"
 
-#: eole/ui/vacuum_map.py:1070
+#: eole/ui/vacuum_map.py:1214
 msgid "Tracez une ligne qui traverse la pièce, en glissant sur la carte"
 msgstr ""
 "Zeichnen Sie eine Linie quer durch den Raum, indem Sie auf der Karte ziehen"
 
-#: eole/ui/vacuum_map.py:1134
+#: eole/ui/vacuum_map.py:1278
 msgid ""
 "Le robot ne franchit pas un mur virtuel et n'entre pas dans une zone "
 "interdite ; une zone sans lavage est seulement aspirée. Choisissez quoi "
@@ -762,49 +770,53 @@ msgstr ""
 "Sperrzone; eine Zone ohne Wischen wird nur gesaugt. Wählen Sie, was Sie "
 "zeichnen möchten, und ziehen Sie dann auf der Karte."
 
-#: eole/ui/vacuum_map.py:1139
+#: eole/ui/vacuum_map.py:1283
 msgid "Mur"
 msgstr "Wand"
 
-#: eole/ui/vacuum_map.py:1139
+#: eole/ui/vacuum_map.py:1283
 msgid "Zone interdite"
 msgstr "Sperrzone"
 
-#: eole/ui/vacuum_map.py:1139
+#: eole/ui/vacuum_map.py:1283
 msgid "Sans lavage"
 msgstr "Ohne Wischen"
 
-#: eole/ui/vacuum_map.py:1147
+#: eole/ui/vacuum_map.py:1291
 msgid "Tracer"
 msgstr "Zeichnen"
 
-#: eole/ui/vacuum_map.py:1151
+#: eole/ui/vacuum_map.py:1295
 msgid "Aucun mur virtuel ni zone interdite"
 msgstr "Keine virtuelle Wand und keine Sperrzone"
 
-#: eole/ui/vacuum_map.py:1155
+#: eole/ui/vacuum_map.py:1302
 msgid "Annuler les changements"
 msgstr "Änderungen verwerfen"
 
-#: eole/ui/vacuum_map.py:1157
+#: eole/ui/vacuum_map.py:1304
 msgid "Enregistrer dans l'aspirateur"
 msgstr "Im Saugroboter speichern"
 
-#: eole/ui/vacuum_map.py:1206
+#: eole/ui/vacuum_map.py:1353
 msgid "Mur virtuel {n}"
 msgstr "Virtuelle Wand {n}"
 
-#: eole/ui/vacuum_map.py:1207
+#: eole/ui/vacuum_map.py:1354
 msgid "Zone interdite {n}"
 msgstr "Sperrzone {n}"
 
-#: eole/ui/vacuum_map.py:1208
+#: eole/ui/vacuum_map.py:1355
 msgid "Zone sans lavage {n}"
 msgstr "Zone ohne Wischen {n}"
 
-#: eole/ui/vacuum_map.py:1248
+#: eole/ui/vacuum_map.py:1419
 msgid "Pièce renommée"
 msgstr "Raum umbenannt"
+
+#: eole/ui/vacuum_map.py:1481
+msgid "Carte reçue sans pièces : l'ancienne reste affichée"
+msgstr "Karte ohne Räume empfangen: Die bisherige bleibt angezeigt"
 
 #: eole/ui/vacuum_map.py:523
 msgid "Réponse inattendue de Xiaomi ({msg})"
@@ -822,41 +834,41 @@ msgstr "Geben Sie die Zeichen des Bildes ein"
 msgid "Xiaomi a envoyé un code à {dest}"
 msgstr "Xiaomi hat einen Code an {dest} gesendet"
 
-#: eole/ui/vacuum_map.py:807
+#: eole/ui/vacuum_map.py:924
 msgid "{n} passage"
 msgid_plural "{n} passages"
 msgstr[0] "{n} Durchgang"
 msgstr[1] "{n} Durchgänge"
 
-#: eole/ui/vacuum_map.py:883
+#: eole/ui/vacuum_map.py:1002
 msgid "Retirer cette zone"
 msgstr "Diese Zone entfernen"
 
-#: eole/ui/vacuum_map.py:1057
+#: eole/ui/vacuum_map.py:1198
 msgid "Pendant un nettoyage, la carte ne se modifie pas"
 msgstr "Während der Reinigung lässt sich die Karte nicht bearbeiten"
 
-#: eole/ui/vacuum_map.py:1087
+#: eole/ui/vacuum_map.py:1231
 msgid "Renommer « {name} »"
 msgstr "„{name}“ umbenennen"
 
-#: eole/ui/vacuum_map.py:1104
+#: eole/ui/vacuum_map.py:1248
 msgid "Fusionner « {a} » et « {b} » ?"
 msgstr "„{a}“ und „{b}“ zusammenführen?"
 
-#: eole/ui/vacuum_map.py:1118
+#: eole/ui/vacuum_map.py:1262
 msgid "Diviser « {name} » ?"
 msgstr "„{name}“ teilen?"
 
-#: eole/ui/vacuum_map.py:1254
+#: eole/ui/vacuum_map.py:1428
 msgid "Murs virtuels et zones interdites enregistrés dans l'aspirateur"
 msgstr "Virtuelle Wände und Sperrzonen im Saugroboter gespeichert"
 
-#: eole/ui/vacuum_map.py:1258
+#: eole/ui/vacuum_map.py:1432
 msgid "Carte modifiée : elle va être actualisée"
 msgstr "Karte geändert: Sie wird aktualisiert"
 
-#: eole/ui/vacuum_map.py:1296
+#: eole/ui/vacuum_map.py:1471
 msgid "Session Xiaomi expirée : reconnectez-vous"
 msgstr "Xiaomi-Sitzung abgelaufen: Melden Sie sich erneut an"
 
@@ -908,59 +920,59 @@ msgstr "Keine Verbindung zu den Xiaomi-Servern ({msg})"
 msgid "Code refusé ou expiré ({msg})"
 msgstr "Code abgelehnt oder abgelaufen ({msg})"
 
-#: eole/ui/vacuum_map.py:687
+#: eole/ui/vacuum_map.py:731
 msgid "Tracez des rectangles sur la carte en glissant ({n} au plus)"
 msgstr "Ziehen Sie Rechtecke auf der Karte ({n} höchstens)"
 
-#: eole/ui/vacuum_map.py:749
+#: eole/ui/vacuum_map.py:826
 msgid "Carte du {when}"
 msgstr "Karte vom {when}"
 
-#: eole/ui/vacuum_map.py:835
+#: eole/ui/vacuum_map.py:952
 msgid "Nettoyer {n} zone"
 msgid_plural "Nettoyer {n} zones"
 msgstr[0] "{n} Zone reinigen"
 msgstr[1] "{n} Zonen reinigen"
 
-#: eole/ui/vacuum_map.py:838
+#: eole/ui/vacuum_map.py:955
 msgid "Nettoyer {n} pièce"
 msgid_plural "Nettoyer {n} pièces"
 msgstr[0] "{n} Raum reinigen"
 msgstr[1] "{n} Räume reinigen"
 
-#: eole/ui/vacuum_map.py:859
+#: eole/ui/vacuum_map.py:978
 msgid "{n} zones au plus"
 msgstr "Höchstens {n} Zonen"
 
-#: eole/ui/vacuum_map.py:1088
+#: eole/ui/vacuum_map.py:1232
 msgid "Renommer"
 msgstr "Umbenennen"
 
-#: eole/ui/vacuum_map.py:1106
+#: eole/ui/vacuum_map.py:1250
 msgid "Fusionner"
 msgstr "Zusammenführen"
 
-#: eole/ui/vacuum_map.py:1178
+#: eole/ui/vacuum_map.py:1325
 msgid "{n} murs et zones au plus"
 msgstr "Höchstens {n} Wände und Zonen"
 
-#: eole/ui/vacuum_map.py:880
+#: eole/ui/vacuum_map.py:999
 msgid "Zone {n}"
 msgstr "Zone {n}"
 
-#: eole/ui/vacuum_map.py:881 eole/ui/vacuum_map.py:1213
+#: eole/ui/vacuum_map.py:1000 eole/ui/vacuum_map.py:1360
 msgid "{w} × {h} m"
 msgstr "{w} × {h} m"
 
-#: eole/ui/vacuum_map.py:1211
+#: eole/ui/vacuum_map.py:1358
 msgid "{len} m"
 msgstr "{len} m"
 
-#: eole/ui/vacuum_map.py:1299
+#: eole/ui/vacuum_map.py:1474
 msgid "Carte pas reçue ({msg})"
 msgstr "Karte nicht empfangen ({msg})"
 
-#: eole/ui/vacuum_map.py:1301
+#: eole/ui/vacuum_map.py:1476
 msgid "Carte illisible ({msg})"
 msgstr "Karte nicht lesbar ({msg})"
 

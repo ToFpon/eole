@@ -19,10 +19,10 @@ def maps_dir() -> str:
     return os.path.join(store.data_dir(), "maps")
 
 
-def save_backup(model: str, object_name: str, key: Optional[str], text: str) -> str:
+def save_backup(model: str, object_name: str, key: Optional[str], text: str, ip: str = "") -> str:
     stamp = time.strftime("%Y%m%d-%H%M%S")
     path = os.path.join(maps_dir(), f"carte-{stamp}.json")
-    data = {"model": model, "object": object_name, "key": key, "data": text, "saved": stamp}
+    data = {"model": model, "object": object_name, "key": key, "data": text, "saved": stamp, "ip": ip}
     store.write_private(path, json.dumps(data).encode())
     return path
 
@@ -38,14 +38,16 @@ def load_backup(path: str) -> tuple[dreame_map.MapData, dict]:
     return dreame_map.decode(data["data"], data.get("key"), data.get("model") or "xiaomi.vacuum.c102gl"), data
 
 
-def latest() -> Optional[tuple[dreame_map.MapData, str]]:
-    """Dernière carte sauvegardée qui se décode (et son fichier), sinon None."""
+def latest(ip: str = "", alone: bool = True) -> Optional[tuple[dreame_map.MapData, str]]:
+    """Dernière carte sauvegardée qui se décode, avec ses pièces (et son fichier), sinon None. Plusieurs aspirateurs
+    (`alone` faux) : seulement une carte de CELUI-LÀ — les pièces et les murs de l'autre ne valent rien pour lui."""
     for path in reversed(backups()):
         try:
-            m, _data = load_backup(path)
-            return m, path
-        except (dreame_map.MapError, OSError, ValueError):
+            m, data = load_backup(path)
+        except Exception:                    # noqa: BLE001 — une sauvegarde abîmée n'empêche pas Éole de s'ouvrir
             continue
+        if m.rooms and (alone or data.get("ip") == ip):
+            return m, path
     return None
 
 
@@ -66,7 +68,7 @@ def fetch(cloud: xc.XiaomiCloud, ip: str, token: str, model: str, wait: float = 
           port: int = miio.PORT, save: bool = True) -> tuple[dreame_map.MapData, str]:
     """Carte à jour : demandée à l'aspirateur, téléchargée, SAUVEGARDÉE (sauf `save` faux : suivi en direct
     pendant un nettoyage, une carte toutes les quelques secondes), décodée → (carte, fichier)."""
-    dev = cloud.find_device(ip, model)
+    dev = cloud.find_device(ip, model, token)
     if dev is None:
         raise xc.CloudError("api", "device not in account")
     did, uid = str(dev.get("did")), str(dev.get("uid") or cloud.user_id)
@@ -86,5 +88,5 @@ def fetch(cloud: xc.XiaomiCloud, ip: str, token: str, model: str, wait: float = 
     if not url:
         raise xc.CloudError("api", "no map url")
     text = cloud.download(url).decode("utf-8", "replace")
-    path = save_backup(model, name, key, text) if save else ""
+    path = save_backup(model, name, key, text, ip) if save else ""
     return dreame_map.decode(text, key, model), path

@@ -69,6 +69,7 @@ class MapData:
     walls: list = field(default_factory=list)
     no_go: list = field(default_factory=list)
     no_mop: list = field(default_factory=list)
+    has_vw: bool = False             # « vw » présent : aucun mur veut vraiment dire aucun mur
 
     @property
     def has_robot(self) -> bool:
@@ -166,6 +167,7 @@ def decode(text: str, key: Optional[str] = None, model: str = "xiaomi.vacuum.c10
         current.saved_id = current.map_id
         return current
     current.saved_id = saved.map_id
+    current.has_vw = current.has_vw or saved.has_vw
     if not (current.walls or current.no_go or current.no_mop):
         current.walls, current.no_go, current.no_mop = saved.walls, saved.no_go, saved.no_mop
     if current.rooms:
@@ -179,13 +181,14 @@ def decode(text: str, key: Optional[str] = None, model: str = "xiaomi.vacuum.c10
         current.info = {**{k: v for k, v in saved.info.items() if k == "seg_inf"}, **current.info}
         return current
     saved.saved = True
+    saved.has_vw = current.has_vw
     saved.saved_id = saved.map_id
     if current.walls or current.no_go or current.no_mop:         # le plus récent : celui de la carte du moment
         saved.walls, saved.no_go, saved.no_mop = current.walls, current.no_go, current.no_mop
     saved.robot = current.robot
     saved.path = current.path                # le tracé n'existe que dans la carte du moment
     saved.info = {**saved.info, **{k: v for k, v in current.info.items() if k != "rism"}}
-    saved.cleanset = current.cleanset
+    saved.cleanset = current.cleanset or saved.cleanset
     return saved
 
 
@@ -282,7 +285,7 @@ def parse(raw: bytes) -> MapData:
     vw = info.get("vw") if isinstance(info.get("vw"), dict) else {}
     return MapData(map_id, frame_type, width, height, grid, left, top, (rx, ry, ra), (cx, cy, ca), version,
                    bytes(cells), rooms, info, cleanset=cleanset, path=parse_path(info.get("tr")),
-                   walls=_shapes(vw.get("line")), no_go=_shapes(vw.get("rect")), no_mop=_shapes(vw.get("mop")))
+                   has_vw=isinstance(info.get("vw"), dict), walls=_shapes(vw.get("line")), no_go=_shapes(vw.get("rect")), no_mop=_shapes(vw.get("mop")))
 
 
 def _shapes(items) -> list:
@@ -466,6 +469,15 @@ def restricted_params(walls: list, no_go: list, no_mop: list) -> list[dict]:
         return _rounded([xs[0], ys[0], xs[1], ys[1]] + list(r[4:]))
     return map_edit_params({"vw": {"line": [_rounded(list(w)) for w in walls], "rect": [rect(r) for r in no_go],
                                    "mop": [rect(r) for r in no_mop]}})
+
+
+def merge_shapes(base: list, mine: list, theirs: list) -> list:
+    """Changements faits ici (`base` → `mine`) appliqués à ce que le robot a MAINTENANT (`theirs`) : « vw » remplace
+    tout, un mur ajouté entre-temps dans Xiaomi Home était effacé. Même forme = mêmes coins à 5 cm près."""
+    def among(shape, shapes):
+        return any(all(abs(a - b) <= 50 for a, b in zip(shape[:4], s[:4])) for s in shapes)
+    kept = [s for s in theirs if among(s, mine) or not among(s, base)]
+    return kept + [s for s in mine if not among(s, base) and not among(s, kept)]
 
 
 def room_crossed(m: MapData, line_img: tuple) -> Optional[int]:

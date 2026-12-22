@@ -639,6 +639,11 @@ class MapSection(Gtk.Box):
         self.walls: list = []                    # murs virtuels / zones interdites / sans lavage en cours (mm)
         self.no_go: list = []
         self.no_mop: list = []
+        self._restrict_base = ([], [], [])       # ceux du robot, avant ces changements
+        self._restrict_sent = None               # ceux de la demande en cours
+        self._restrict_wait = False              # carte du moment demandée avant d'enregistrer
+        self._changes: dict = {}                 # réglages de pièces pas encore envoyés : {(pièce, réglage): valeur}
+        self._live_refused = False               # session Xiaomi refusée : le suivi n'insiste pas
         self.restrict_dirty = False              # changés ici, pas encore enregistrés dans l'aspirateur
         self._pending_rename = None
         self._save_id = 0
@@ -748,7 +753,8 @@ class MapSection(Gtk.Box):
                                        css_classes=["pill", "suggested-action"])
         self.clean_button.connect("clicked", lambda *_: self.clean())
         self.side.append(self.clean_button)
-        found = vm.latest()
+        from ..backend import vacuum as vb
+        found = vm.latest(card.config.ip, alone=len(vb.load_configs()) < 2)
         self.set_map(*(found if found else (None, "")))
 
     def set_wide(self, wide: bool):
@@ -801,9 +807,12 @@ class MapSection(Gtk.Box):
         self.split_line = None
         self.view.set_split_line(None)
         if m is not None and not self.restrict_dirty:
-            self.walls, self.no_go, self.no_mop = list(m.walls), list(m.no_go), list(m.no_mop)
+            self._load_restricted((m.walls, m.no_go, m.no_mop))
+        if m is not None:
+            m.cleanset = self._with_changes(m.cleanset)      # réglés ici entre-temps : pas perdus
         self._fill_restrict()
         self._sync_edit()
+        opened = {rid for rid, row in self.room_rows.items() if row[0].get_expanded()}
         for row in self.room_rows.values():
             self.rooms_group.remove(row[0])
         self.room_rows = {}
@@ -843,6 +852,7 @@ class MapSection(Gtk.Box):
             spin.set_value(rs["passes"])
             spin.connect("notify::value", lambda r, *_, rid=rid: self._setting(rid, "passes", int(r.get_value())))
             row.add_row(spin)
+            row.set_expanded(rid in opened)
             self.rooms_group.add(row)
             self.room_rows[rid] = (row, check, {"mode": mode, "suction": suction, "water": water, "passes": spin})
             self._summary(rid)
@@ -854,6 +864,7 @@ class MapSection(Gtk.Box):
         if self._quiet or self.map is None:
             return
         self.map.cleanset[rid] = dm.set_room_setting(self.map.cleanset.get(rid), key, value)
+        self._changes[(rid, key)] = value
         self._summary(rid)
         if self._save_id:
             GLib.source_remove(self._save_id)
@@ -861,9 +872,47 @@ class MapSection(Gtk.Box):
 
     def _save_cleanset(self):
         self._save_id = 0
-        if self.map is not None:
-            self.page.command(self.card, "cleanset", dict(self.map.cleanset))
+        self._fresh(self._send_cleanset)
         return False
+
+    def _with_changes(self, cleanset: dict) -> dict:
+        out = dict(cleanset)
+        for (rid, key), value in self._changes.items():
+            out[rid] = dm.set_room_setting(out.get(rid), key, value)
+        return out
+
+    def _send_cleanset(self, now: Optional[dm.MapData] = None):
+        """TOUS les réglages partent ensemble : seuls ceux changés ici remplacent ceux que le robot a maintenant
+        (`now`) — une vieille carte ramenait en arrière les pièces réglées entre-temps dans Xiaomi Home."""
+        if self.map is None or not self._changes:
+            return
+        old = self.map.cleanset
+        self.map.cleanset = self._with_changes(now.cleanset if now is not None and now.cleanset else old)
+        self._changes = {}
+        self.page.command(self.card, "cleanset", dict(self.map.cleanset))
+        if self.map.cleanset != old:
+            self.set_map(self.map, self.map_path)
+
+    def _fresh(self, then: Callable):
+        """Carte que le robot a MAINTENANT (sans sauvegarde), puis `then(carte)` ; `then(None)` sans compte Xiaomi ou
+        si elle n'arrive pas."""
+        cloud = self._cloud()
+        if cloud is None:
+            then(None)
+            return
+        c = self.card.config
+        port = int(os.environ.get("EOLE_MIIO_PORT") or 54321)
+        run_bg(lambda: self.vm.fetch(cloud, c.ip, c.token, c.model, wait=self.LIVE_WAIT, port=port, save=False),
+               lambda res, err: then(res[0] if err is None and res and res[0].rooms else None))
+
+    def flush(self):
+        """Éole se ferme : ce qui attend part tel quel, sans redemander la carte."""
+        if self._save_id:
+            GLib.source_remove(self._save_id)
+            self._save_id = 0
+        self._send_cleanset()
+        if self._restrict_wait:
+            self._send_restricted()
 
     def _summary(self, rid):
         from .vacuum import suction_labels
@@ -1026,7 +1075,7 @@ class MapSection(Gtk.Box):
         """Suivi en direct (demande de Tof, comme Xiaomi Home) : pendant que le robot bouge, la carte du moment est
         redemandée toutes les LIVE_SECONDS secondes (par le compte Xiaomi, sans sauvegarde) pour sa position et le
         tracé ; seulement si la carte est affichée. Une dernière fois à l'arrêt (tracé final)."""
-        live = status in self.LIVE and self.map is not None and bool(self.map.rooms) and self._cloud() is not None
+        live = status in self.LIVE and not self._live_refused and self.map is not None and bool(self.map.rooms) and self._cloud() is not None
         if live and not self._live_id:
             self._live_id = GLib.timeout_add_seconds(self.LIVE_SECONDS, self._live_tick)
             self._live_tick()
@@ -1057,6 +1106,9 @@ class MapSection(Gtk.Box):
 
     def _live_fetched(self, res, err):
         self._live_busy = False
+        if isinstance(err, xc.CloudError) and err.code == "auth":
+            self._live_refused = True        # « Actualiser » le dira ; pas une demande refusée toutes les 8 s
+            self.stop_live()
         if err is not None or res is None:
             return                           # pas de message : le suivi réessaie au prochain tour
         m = res[0]
@@ -1065,7 +1117,7 @@ class MapSection(Gtk.Box):
             return
         if (m.left, m.top, m.width, m.height, m.grid) == (cur.left, cur.top, cur.width, cur.height, cur.grid):
             self.view.set_live(m.robot, m.path)
-        elif not self.zones:
+        elif not self.zones and m.rooms:     # sans pièces (relevé tout juste commencé) : l'ancienne reste
             self.set_map(m, self.map_path)   # le robot a agrandi la carte : on la reprend entière
 
     def stop_live(self):
@@ -1078,7 +1130,7 @@ class MapSection(Gtk.Box):
         if self.mode == "zones":
             self._sync_zone_water()
         if hasattr(self, "restrict_save"):
-            self.restrict_save.set_sensitive(self.card.state.online is True and not self._busy_robot())
+            self._sync_restrict_save()
         self._state_changed(status)
 
     def _state_changed(self, status):
@@ -1119,6 +1171,7 @@ class MapSection(Gtk.Box):
         self.merge_button.connect("clicked", lambda *_: self.ask_merge())
         self.merge_row.add_suffix(self.merge_button)
         self.merge_ids: list = []
+        self._merge_choices = None
         self.edit_group.add(self.merge_row)
         self.split_row = Adw.ActionRow(title=tr("Diviser"))
         self.split_button = Gtk.Button(label=tr("Diviser…"), valign=Gtk.Align.CENTER)
@@ -1149,8 +1202,11 @@ class MapSection(Gtk.Box):
         others = []
         if room is not None:
             others = [r for r in (room.neighbors or sorted(m.rooms)) if r != room.id and r in m.rooms]
-        self.merge_ids = others
-        self.merge_row.set_model(Gtk.StringList.new([room_label(m.rooms[r]) for r in others]))
+        choices = [(r, room_label(m.rooms[r])) for r in others]
+        if choices != self._merge_choices:       # refaite à chaque relecture, la liste revenait à la 1re pièce
+            self._merge_choices = choices
+            self.merge_ids = others
+            self.merge_row.set_model(Gtk.StringList.new([name for _r, name in choices]))
         self.merge_row.set_sensitive(usable and bool(others))
         self.merge_button.set_sensitive(usable and bool(others))
         line = self.split_line is not None
@@ -1313,15 +1369,39 @@ class MapSection(Gtk.Box):
         self.restrict_empty.set_visible(not self.restrict_rows)
         self.view.set_restricted(self.walls, self.no_go, self.no_mop)
         self.restrict_actions.set_visible(self.restrict_dirty and self.mode == "restrict")
-        self.restrict_save.set_sensitive(self.card.state.online is True and not self._busy_robot())
+        self._sync_restrict_save()
+
+    def _sync_restrict_save(self):
+        self.restrict_save.set_sensitive(self.card.state.online is True and not self._busy_robot()
+                                         and not self._restrict_wait)
+
+    def _load_restricted(self, shapes: tuple):
+        self._restrict_base = tuple(list(s) for s in shapes)
+        self.walls, self.no_go, self.no_mop = (list(s) for s in shapes)
 
     def cancel_restricted(self):
         m = self.map
-        self.walls, self.no_go, self.no_mop = (list(m.walls), list(m.no_go), list(m.no_mop)) if m else ([], [], [])
+        self._load_restricted((m.walls, m.no_go, m.no_mop) if m else ([], [], []))
         self.restrict_dirty = False
         self._fill_restrict()
 
     def save_restricted(self):
+        """« vw » remplace TOUT : la carte du moment d'abord, pour garder les murs ajoutés dans Xiaomi Home."""
+        self._restrict_wait = True
+        self._sync_restrict_save()
+        self._fresh(self._send_restricted)
+
+    def _send_restricted(self, now: Optional[dm.MapData] = None):
+        if not self._restrict_wait:              # déjà parti (Éole se fermait)
+            return
+        self._restrict_wait = False
+        if now is not None and now.has_vw:
+            theirs = (now.walls, now.no_go, now.no_mop)
+            self.walls, self.no_go, self.no_mop = (dm.merge_shapes(b, mine, t) for b, mine, t in zip(
+                self._restrict_base, (self.walls, self.no_go, self.no_mop), theirs))
+            self._restrict_base = tuple(list(t) for t in theirs)
+        self._restrict_sent = (list(self.walls), list(self.no_go), list(self.no_mop))
+        self._fill_restrict()
         self.page.command(self.card, "mapedit", ("restricted", dm.restricted_params(self.walls, self.no_go,
                                                                                     self.no_mop)))
 
@@ -1338,9 +1418,12 @@ class MapSection(Gtk.Box):
                 self.set_map(m, self.map_path)
             toast(self, tr("Pièce renommée"))
         elif what == "restricted":
+            sent, self._restrict_sent = self._restrict_sent or (self.walls, self.no_go, self.no_mop), None
             if m is not None:
-                m.walls, m.no_go, m.no_mop = list(self.walls), list(self.no_go), list(self.no_mop)
-            self.restrict_dirty = False
+                m.walls, m.no_go, m.no_mop = (list(s) for s in sent)
+            self._restrict_base = tuple(list(s) for s in sent)
+            # tracé entre la demande et la réponse : pas dans l'aspirateur, reste à enregistrer
+            self.restrict_dirty = tuple(sent) != (self.walls, self.no_go, self.no_mop)
             self._fill_restrict()
             toast(self, tr("Murs virtuels et zones interdites enregistrés dans l'aspirateur"))
         else:
@@ -1361,6 +1444,7 @@ class MapSection(Gtk.Box):
 
     def _logged(self, cloud, then_refresh):
         self.page.cloud = cloud
+        self._live_refused = False
         if then_refresh:
             self.refresh()
 
@@ -1391,7 +1475,11 @@ class MapSection(Gtk.Box):
             else:
                 toast(self, tr("Carte illisible ({msg})").format(msg=str(err)))
             return
+        self._live_refused = False
         m, path = res
+        if not m.rooms and self.map is not None and self.map.rooms:
+            toast(self, tr("Carte reçue sans pièces : l'ancienne reste affichée"))
+            return
         self.set_map(m, path)
         toast(self, tr("Carte à jour, sauvegardée"))
 
