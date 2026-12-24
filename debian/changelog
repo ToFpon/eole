@@ -1,3 +1,18 @@
+eole (1.2.0~noble1) noble; urgency=medium
+
+  * Aspirateur coincé : Éole dit pourquoi, quoi faire, dans quelle pièce
+    et depuis quand. Avant, quand le robot renonçait loin de sa base,
+    Éole annonçait « Nettoyage terminé ».
+  * Pannes dites en clair au lieu d'un numéro, et gardées jusqu'à ce que
+    l'aspirateur reparte ou rentre ; il est entouré de rouge sur la carte.
+  * Notification dès qu'il a besoin d'aide, même si la fenêtre est au
+    premier plan ; retirée quand tout va bien.
+  * Rentré sans avoir fini : Éole le dit, et les pièces choisies restent
+    cochées.
+  * Anglais et allemand : bouton « Retour à la base » mieux traduit.
+
+ -- Tof <nourpon@gmail.com>  Thu, 24 Dec 2026 09:28:50 +0000
+
 eole (1.1.2~noble1) noble; urgency=medium
 
   * Murs, zones interdites et réglages par pièce changés dans Xiaomi

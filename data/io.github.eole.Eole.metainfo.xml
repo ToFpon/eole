@@ -27,6 +27,17 @@
   <url type="bugtracker">https://github.com/ToFpon/Eole/issues</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.2.0" date="2026-12-24">
+      <description>
+        <ul>
+          <li>Vacuum stuck: Éole tells why, what to do, in which room and since when, instead of announcing “Cleaning finished” when it gives up away from its dock</li>
+          <li>Errors in plain words instead of a number, kept until the vacuum starts again or is back; it is circled in red on the map</li>
+          <li>Notification as soon as it needs help, even with the window in front; withdrawn when all is well</li>
+          <li>Back without having finished: Éole says so, and the chosen rooms stay checked</li>
+          <li>English and German: better wording of the “Return to dock” button</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.1.2" date="2026-12-22">
       <description>
         <ul>

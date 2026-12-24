@@ -2,5 +2,5 @@
 
 APP_ID = "io.github.eole.Eole"
 APP_NAME = "Éole"
-VERSION = "1.1.2"
+VERSION = "1.2.0"
 __version__ = VERSION

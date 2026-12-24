@@ -257,4 +257,5 @@ dpkg-buildpackage, lintian sans remarque, appstreamcli validate (note pédante),
    réglages d'Euryclée, arrière-plan, notifications, D-Bus pour Mentor, modèles extensibles, traductions, paquet,
    site, README.
 2. FAIT et publié en 1.1.0 (validé par Tof : « nickel ») : deux colonnes en fenêtre large (carte | liste du mode).
+   FAIT et publié en 1.2.0 (accord de Tof : « nickel ») : robot coincé, raison / pièce / heure au lieu de « terminé ».
 3. Ensuite : d'autres modèles, un par un, avec leurs propriétaires.
