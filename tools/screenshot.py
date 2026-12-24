@@ -3,7 +3,7 @@ token) et la carte d'un faux appartement (tests/demo_map.py), sous Xvfb :
 
     xvfb-run -a -s "-screen 0 1400x1100x24" python3.12 tools/screenshot.py SORTIE.png [--dark] [--size=LxH]
         [--empty] [--map [--live]] [--rooms=1,2 | --zones | --edit | --restrict] [--mapzoom=2] [--scroll=PX]
-        [--prefs=general|vacuums|features] [--delay=MS]
+        [--stuck[=PANNE]] [--prefs=general|vacuums|features] [--delay=MS]
 """
 
 import json
@@ -28,7 +28,7 @@ if "empty" not in opts:                  # faux X20+ (vrai protocole miIO), faux
     from fake_miio import TOKEN, FakeVacuum
     from eole.backend import vacuum as _vb
     _fake_vac = FakeVacuum()
-    _fake_vac.props[(2, 1)] = 1
+    _fake_vac.at(1)
     os.environ["EOLE_MIIO_PORT"] = str(_fake_vac.port)
     _vb.save_configs([_vb.VacuumConfig("Xiaomi X20+", "127.0.0.1", TOKEN, "xiaomi.vacuum.c102gl")])
     if "map" in opts:                    # carte de démonstration (faux appartement) déjà sauvegardée
@@ -111,6 +111,20 @@ def ready(win):
                     sec.toggle(int(rid), True)
             return False
         GLib.timeout_add(1500, pick)
+    if "stuck" in opts:                  # coincé en plein nettoyage, puis « En attente » là où il est (`--map --live`)
+        fault = 18 if opts["stuck"] == "1" else int(opts["stuck"])
+        steps = iter([(4, fault), (2, 0), (2, 0)])
+
+        def stuck():
+            step = next(steps, None)
+            if step is not None:
+                _fake_vac.at(*step)
+                for card in win.vacuum_page.cards.values():
+                    card.follow.AWAY_S = 0
+                    card.map_section.located = "live" in opts
+                    win.vacuum_page.links[card.config.id].refresh()
+            return step is not None
+        GLib.timeout_add(500, stuck)
     if "scroll" in opts:
         def scroll():
             if win.vacuum_page is not None:

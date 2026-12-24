@@ -5,6 +5,7 @@ Nettoyer / Arrêter / Retour à la base / Localiser, aspiration, serpillière, s
 from __future__ import annotations
 
 import os
+import time
 from typing import Optional
 
 import gi
@@ -13,17 +14,19 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, GLib, Graphene, Gtk  # noqa: E402
 
+from ..backend import follow  # noqa: E402
 from ..backend import models as vmodels  # noqa: E402
 from ..backend import vacuum as vb  # noqa: E402
 from ..i18n import ntr, tr  # noqa: E402
 from .common import combo_row, shown, toast  # noqa: E402
+from .faults import fault_text  # noqa: E402
 
 ICON = "eole-vacuum"
 
 
 def status_text(code) -> str:
     return {
-        1: tr("Aspire"), 2: tr("En attente"), 3: tr("En pause"), 4: tr("Erreur"), 5: tr("Retour à la base"),
+        1: tr("Aspire"), 2: tr("En attente"), 3: tr("En pause"), 4: tr("Erreur"), 5: tr("Rentre à sa base"),
         6: tr("En charge"), 7: tr("Lave le sol"), 8: tr("Sèche la serpillière"), 9: tr("Lave la serpillière"),
         10: tr("Va laver la serpillière"), 11: tr("Cartographie"), 12: tr("Aspire et lave"),
         13: tr("Chargé"), 14: tr("Mise à jour"), 19: tr("Vérifie l'eau"), 21: tr("Lavage en pause"),
@@ -37,6 +40,18 @@ def suction_labels() -> list[str]:
 
 def mop_labels() -> list[str]:
     return [tr("Faible"), tr("Moyen"), tr("Élevé")]
+
+
+def since(at: float) -> str:
+    """« Depuis 15:42 », avec la date si ce n'est pas aujourd'hui ; « » si l'on ne sait pas (0)."""
+    then = time.localtime(at)
+    today = then[:3] == time.localtime()[:3]
+    text = tr("Depuis {time}") if today else tr("Depuis le {date} à {time}")
+    return text.format(time=time.strftime("%H:%M", then), date=time.strftime("%x", then)) if at else ""
+
+
+def dots(*parts) -> str:
+    return " · ".join(p for p in parts if p)
 
 
 def duration(minutes) -> str:
@@ -61,6 +76,7 @@ class VacuumCard(Gtk.Box):
         self.spec = vb.MODELS[config.model]
         self._quiet = False
         self.state = vb.VacuumState()
+        self.follow = follow.Follow(self.spec)   # nettoyage fini, ou arrêté en route ?
 
         # en-tête : image au-dessus du nom (une colonne), à côté du nom (deux colonnes : la carte remonte)
         self.head = head = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, halign=Gtk.Align.CENTER)
@@ -239,39 +255,68 @@ class VacuumCard(Gtk.Box):
         self.page.command(self, "set", ("volume", int(round(self.volume.get_value()))))
         return False
 
+    # ------------------------------------------------ que fait-il ?
+    def headline(self) -> str:
+        """En quelques mots ; la panne tant qu'il attend de l'aide, même s'il l'a oubliée en se mettant en attente."""
+        values, trouble = self.state.values, self.follow.trouble
+        if self.follow.away:
+            return tr("Arrêté hors de sa base")
+        if trouble is not None:
+            return fault_text(trouble.fault)[0]
+        if values.get("status") in self.spec["idle"] and follow.on_base(self.spec, values) is False:
+            return tr("En attente hors de sa base")
+        return status_text(values.get("status"))
+
+    def help_text(self) -> str:
+        """Que faire, précédé de la raison quand le titre ne la dit pas (`headline`)."""
+        what, todo = fault_text(self.follow.trouble.fault)
+        if not self.follow.away:
+            return todo
+        return f"{what}. {todo}" if self.follow.trouble.fault else tr(
+            "Reposez-le sur sa base, ou essayez « Retour à la base ».")
+
+    def where(self) -> str:
+        """« Dans « Cuisine » · Depuis 15:42 »"""
+        room = self.map_section.robot_room()
+        return dots(tr("Dans « {room} »").format(room=room) if room else "", since(self.follow.trouble.at))
+
+    def show_state(self):
+        """L'état, sous le nom. Refait aussi quand la carte dit dans quelle pièce il est."""
+        v, trouble, online = self.state.values, self.follow.trouble, self.state.online is not False
+        battery = tr("Batterie {pct} %").format(pct=v["battery"]) if isinstance(v.get("battery"), int) else ""
+        lines = [battery] if online else [
+            tr("Le token est refusé : récupérez-le de nouveau") if self.state.error == "token"
+            else tr("Vérifiez qu'il est allumé et que son adresse ({ip}) n'a pas changé").format(ip=self.config.ip)]
+        if trouble is not None:                  # injoignable : sa batterie s'est peut-être vidée là où il était resté
+            lines = [self.help_text()] if online else lines + [
+                tr("Dernier état connu : « {what} »").format(what=self.headline())]
+            lines.append(dots(self.where(), battery))
+        self.status.set_label(self.headline() if online else tr("Injoignable"))
+        self.sub.set_label("\n".join(line for line in lines if line))
+        (self.status.add_css_class if online and trouble is not None else self.status.remove_css_class)("error")
+        self.map_section.view.set_alert(trouble is not None and self.map_section.located)
+
     def summary_text(self) -> str:
         """Une ligne pour l'icône de la barre : « X20+ — Aspire · 87 % »."""
-        v = self.state.values
-        if self.state.online is False:
-            what = tr("Injoignable")
-        elif self.state.online is None:
-            what = tr("Pas encore de nouvelles")
+        online, pct = self.state.online, self.state.values.get("battery")
+        what = self.headline() if online is not False else tr("Injoignable")
+        return f"{self.config.name} — " + dots(what, f"{pct} %" if online and isinstance(pct, int) else "")
+
+    def notice(self) -> tuple[str, str]:
+        """Notification quand il attend de l'aide : (titre, texte)."""
+        if self.follow.away:
+            title, text = tr("« {name} » est arrêté hors de sa base"), self.help_text()
         else:
-            what = status_text(v.get("status"))
-            if isinstance(v.get("battery"), int):
-                what += f" · {v['battery']} %"
-        return f"{self.config.name} — {what}"
+            title, text = tr("« {name} » a besoin d'aide"), f"{self.headline()}. {self.help_text()}".strip()
+        return title.format(name=self.config.name), f"{text}\n{self.where()}".strip()
 
     def update(self, state: vb.VacuumState):
         self.state = state
         v = state.values
         self._quiet = True
         try:
-            if state.online is False:
-                self.status.set_label(tr("Injoignable"))
-                self.sub.set_label(tr("Le token est refusé : récupérez-le de nouveau") if state.error == "token"
-                                   else tr("Vérifiez qu'il est allumé et que son adresse ({ip}) n'a pas changé")
-                                   .format(ip=self.config.ip))
-                self.art.add_css_class("offline")
-            else:
-                self.art.remove_css_class("offline")
-                code = v.get("status")
-                text = status_text(code)
-                if code == 4 and v.get("fault"):
-                    text = tr("Erreur n° {n}").format(n=v["fault"])
-                self.status.set_label(text)
-                bat = v.get("battery")
-                self.sub.set_label(tr("Batterie {pct} %").format(pct=bat) if isinstance(bat, int) else "")
+            (self.art.add_css_class if state.online is False else self.art.remove_css_class)("offline")
+            self.show_state()
             online = state.online is True
             for b in self.buttons.values():
                 b.set_sensitive(online)
@@ -311,10 +356,8 @@ class VacuumCard(Gtk.Box):
                 self.total_lab.set_label("—")
         finally:
             self._quiet = False
-        section = getattr(self, "map_section", None)
-        if section is not None:
-            section._sync()                  # « Nettoyer les pièces » grisé si l'aspirateur ne répond pas
-            section.state_changed(state.values.get("status"))
+        self.map_section._sync()             # « Nettoyer les pièces » grisé si l'aspirateur ne répond pas
+        self.map_section.state_changed(state.values.get("status"))
 
 
 class VacuumPage(Gtk.ScrolledWindow):
@@ -379,11 +422,10 @@ class VacuumPage(Gtk.ScrolledWindow):
     def _apply(self, vac_id, state):
         card = self.cards.get(vac_id)
         if card is not None:
-            before = card.state
+            event = card.follow.feed(state.values, time.time()) if state.online else ""
             card.update(state)
-            changed = getattr(self.win, "vacuum_changed", None)
-            if changed is not None:
-                changed(card, before, state)             # icône de la barre, notifications
+            card.map_section.job_over(event)
+            self.win.vacuum_changed(card, event)         # icône de la barre, notifications
 
     def _done(self, vac_id, name, ok, err):
         def show():

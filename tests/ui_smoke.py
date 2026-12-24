@@ -514,32 +514,127 @@ def deux_colonnes(win):
 
 
 @step
-def notifications(win):
-    """Nettoyage terminé (nettoyé puis revenu sur la base) et erreur : notifiés, fenêtre pas au premier plan."""
-    from eole.backend import vacuum as vb
-    card = next(iter(win.vacuum_page.cards.values()))
-    old_active = win.is_active
-    win.is_active = lambda: False
+def arrete_en_route(win):
+    """Vu chez Tof : coincé par un obstacle, le robot finit « En attente » là où il est, et Éole annonçait « Nettoyage
+    terminé, revenu sur sa base ». Raison, heure et pièce restent affichées ; notifications ; pièces gardées."""
+    from test_dreame_map import make_map
+    from eole.backend import dreame_map as dmap, vacuum as vb, vacuum_maps
+    from eole.ui import window
+    fake, page = FAKE[0], win.vacuum_page
+    card = next(iter(page.cards.values()))
+    sec, link, name = card.map_section, page.links[card.config.id], card.config.name
+    withdrawn, front = [], [True]
+
+    def to(status, fault=0, **more):
+        seen = card.state.seen
+        fake.at(status, fault, **more)
+        link.refresh()
+        return Wait(8, until=lambda: card.state.seen > seen and card.state.values.get("status") == status)
+
+    def shown() -> tuple:
+        return card.status.get_label(), card.sub.get_label(), card.status.has_css_class("error")
+
+    def located(*_a, **_k):
+        text, key = dmap.split_key(make_map(rism=True, robot=(200, 0, 0)))
+        return dmap.decode(text, key, card.config.model), ""
+    old = win.is_active, window.HELP_DELAY_MS, notify.Notifier.withdraw, vacuum_maps.fetch, page.cloud
+    win.is_active, window.HELP_DELAY_MS = (lambda: front[0]), 1200
+    notify.Notifier.withdraw = lambda self, nid: withdrawn.append(nid)
+    vacuum_maps.fetch, page.cloud = located, object()
+    kitchen, stuck = tr("Cuisine"), tr("Coincé : il ne peut plus avancer")
     try:
+        yield to(6)
+        sec.rooms_mode.set_active(True)
+        for rid in {1, 2} - sec.selected:
+            sec.toggle(rid)
+        sec.clean()
+        yield Wait(8, until=lambda: card.state.values.get("status") == 1)
         notes.clear()
-        def st(code, **extra):
-            return vb.VacuumState({"status": code, **extra}, True)
-        win.vacuum_changed(card, st(6), st(1))
-        win.vacuum_changed(card, st(1), st(5))
-        win.vacuum_changed(card, st(5), st(6))
-        check([n[1] for n in notes] == [tr("Nettoyage terminé")], f"nettoyage terminé notifié une fois ({notes})")
-        win.vacuum_changed(card, st(6), st(4, fault=7))
-        check(len(notes) == 2 and notes[-1][3] and "7" in notes[-1][2], "erreur de l'aspirateur : notification urgente")
+        card.follow.AWAY_S = 3600
+        yield to(2)
+        check(shown()[0] == tr("En attente hors de sa base") and not shown()[2], "en attente dehors : dit tel quel, sans alerte")
+        yield to(1)
+        hours = {time.strftime("%H:%M")}
+        yield to(4, 18)
+        hours.add(time.strftime("%H:%M"))
+        what, more, red = shown()
+        check((what, red) == (stuck, True) and tr("Dégagez-le, puis relancez-le.") in more, f"coincé : dit en clair ({what})")
+        yield Wait(6, until=lambda: notes)
+        place = [f"{tr('Dans « {room} »').format(room=kitchen)} · {tr('Depuis {time}').format(time=t)} · " for t in hours]
+        check(any(p in shown()[1] for p in place), f"… avec la pièce et l'heure ({shown()[1]!r})")
+        check(sec.view.alert, "… et entouré de rouge sur la carte")
+        check(len(notes) == 1 and name in notes[0][1] and stuck in notes[0][2] and kitchen in notes[0][2] and notes[0][3],
+              f"… notifié même fenêtre au premier plan, avec la pièce ({notes})")
+        yield to(2)
+        check(shown()[0] == stuck, "il se met en attente en oubliant sa panne : Éole, non")
+        card.follow.AWAY_S = 0
+        yield to(2)
+        what, more, red = shown()
+        check((what, red) == (tr("Arrêté hors de sa base"), True) and stuck in more and kitchen in more,
+              f"il a renoncé : arrêté hors de sa base, raison gardée ({more!r})")
+        check(tr("Arrêté hors de sa base") in app.tray_text(), f"icône de la barre : {app.tray_text()}")
+        yield Wait(6, until=lambda: len(notes) == 2)
+        check(len(notes) == 2 and notes[1][0] == notes[0][0] and tr("« {name} » est arrêté hors de sa base").format(
+            name=name) == notes[1][1] and stuck in notes[1][2], f"… notifié, à la place de la première ({notes[1:]})")
+        page._apply(card.config.id, vb.VacuumState(dict(card.state.values), False, "timeout", card.state.seen))
+        what, more, red = shown()
+        check((what, red) == (tr("Injoignable"), False) and kitchen in more and tr("Dernier état connu : « {what} »").format(
+            what=tr("Arrêté hors de sa base")) in more, f"batterie vide : injoignable, et où il est resté ({more!r})")
+        withdrawn.clear()
+        front[0] = False
+        yield to(6)
+        check(shown() == (tr("En charge"), tr("Batterie {pct} %").format(pct=87), False) and withdrawn and not sec.view.alert,
+              f"reposé sur sa base : tout s'efface ({shown()})")
+        yield Wait(1.5)
+        check(len(notes) == 2, f"… et pas de « Nettoyage terminé » ({notes[2:]})")
+        check(sec.selected == {1, 2}, "… pièces pas nettoyées : elles restent choisies")
+        # relancé, il va au bout
+        sec.clean()
+        yield Wait(8, until=lambda: card.state.values.get("status") == 1)
+        yield to(2, away=True)
+        check(shown()[0] == tr("Arrêté hors de sa base"), "arrêté sans donner de raison")
+        yield to(1)
+        yield to(5)
         notes.clear()
-        win.vacuum_changed(card, st(6), st(2))
-        check(not notes, "revenu sans avoir nettoyé : rien")
+        yield to(6)
+        check([n[1] for n in notes] == [tr("Nettoyage terminé")] and not sec.selected,
+              f"relancé, rentré : nettoyage terminé notifié une fois, pièces décochées ({notes})")
+        # rentré seul, sans avoir fini
+        yield to(1)
+        yield to(4, 47)
+        check(shown()[0] == tr("Passage bloqué"), "passage bloqué")
+        yield to(5)
+        yield Wait(1.5)
+        notes.clear()                            # dégagé avant le délai : aucune notification d'aide
+        yield to(6)
+        check([n[2] for n in notes] == [tr("Le nettoyage avait été interrompu.")], f"rentré sans avoir fini : dit ({notes})")
+        notes.clear()
+        front[0] = True
+        yield to(1)
+        yield to(6)
+        check(not notes, "nettoyage terminé, fenêtre au premier plan : on le voit, pas de notification")
+        front[0] = False
+        yield to(2)
+        yield to(6)
+        check(not notes and shown()[0] == tr("En charge"), "en attente sur sa base, sans avoir nettoyé : rien")
+        yield to(4, 230)
+        check(shown()[0] == tr("Erreur n° {n}").format(n=230), "panne inconnue : son numéro")
+        yield to(6)
         features.set_enabled("notify", False)
-        win.vacuum_changed(card, st(6), st(1))
-        win.vacuum_changed(card, st(1), st(6))
-        check(not notes, "notifications coupées : rien")
+        yield to(1)
+        yield to(6)
+        yield to(1)
+        yield to(4, 18)
+        yield Wait(1.5)
+        check(not notes, f"notifications coupées : rien ({notes})")
         features.set_enabled("notify", True)
+        yield to(6)
+        journal = open(os.path.join(os.environ["XDG_DATA_HOME"], "eole", "journal.txt")).read()
+        check("status=4 fault=18 charging=2" in journal and "status=2 fault=0 charging=2" in journal and "127.0.0.1" not in journal,
+              "journal des états du robot")
     finally:
-        win.is_active = old_active
+        win.is_active, window.HELP_DELAY_MS, notify.Notifier.withdraw, vacuum_maps.fetch, page.cloud = old
+        del card.follow.AWAY_S
     yield Wait(0.1)
 
 

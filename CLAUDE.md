@@ -43,9 +43,29 @@ de Tof) : Éole, le maître des vents, sur l'île flottante duquel abordent Ulys
   `io.github.eole.Control`. Testé : `commandes_mentor` d'ui_smoke (vrai bus sous dbus-run-session).
 - `ui/window.py` : en-tête (+ = ajouter un aspirateur, menu), Gtk.Stack « empty » (Adw.StatusPage « Aucun
   aspirateur », modèles pris en charge) / « vacuums » (`VacuumPage`) ; `vacuum_changed` (appelé par
-  `VacuumPage._apply` à chaque lecture) : icône de la barre + notifications (`ui/notify.py` repris d'Euryclée) —
-  « Nettoyage terminé » (nettoyage vu PUIS retour sur la base), erreur (statut 4, urgente) — seulement fenêtre pas au
-  premier plan, fonctionnalité `notify`. Testé : `notifications` d'ui_smoke.
+  `VacuumPage._apply` à chaque lecture, avec l'événement de `Follow.feed`) : icône de la barre + notifications
+  (`ui/notify.py` repris d'Euryclée, `test_notify`), fonctionnalité `notify` — « a besoin d'aide » / « est arrêté hors
+  de sa base » TOUJOURS, urgente, 8 s après (`HELP_DELAY_MS` : il se dégage souvent seul, et la carte dit entre-temps
+  où il est), une seule, retirée quand il repart ou rentre ; « Nettoyage terminé » / « est revenu sur sa base, le
+  nettoyage avait été interrompu » seulement si la fenêtre n'est pas au premier plan.
+- FINI, OU ARRÊTÉ EN ROUTE ? (`backend/follow.py`, sans GTK ; vu chez Tof le 24/12/2026 : robot coincé par un obstacle
+  pendant son absence, Éole annonçait « Nettoyage terminé, revenu sur sa base », et Xiaomi Home « terminé » aussi).
+  Cause (déduite du code et de la spécification, à confirmer par son journal) : coincé, le robot dit « Erreur » (4), puis
+  RENONCE au bout de quelques minutes et se met « En attente » (2) là où il est, en oubliant sa panne ; Éole prenait 2
+  pour un retour (rejoué ici contre le faux robot : la 1.1.2 l'annonce). C'est la CHARGE (3.2 : 1 en charge, 2 non, 5 y retourne ;
+  3 chargé chez Dreame) qui dit s'il est chez lui : `on_base` → vrai, faux, ou None (inconnue, ou batterie ≥ 95 % : au
+  repos sur sa base, il ne charge peut-être plus) ; dans le doute, rien n'est affirmé. `Follow` garde la raison et l'heure
+  (`trouble`, 0 = heure inconnue : Éole fermé ou PC en veille, on n'en invente pas) jusqu'à ce qu'il reparte ou rentre ;
+  `away` = 60 s en attente hors de sa base. Pièces choisies décochées seulement si c'est vraiment fini (« done »).
+  Écran (`VacuumCard.show_state`) : panne en clair et en rouge, que faire, « Dans « Cuisine » · Depuis 15:42 » (pièce =
+  dernière position reçue PENDANT cette sortie, `MapSection.located`), robot cerclé de rouge sur la carte.
+  `ui/faults.py` : numéro (2.2) → texte ; numéros de dreame-vacuum (Tasshack), textes à nous.
+  Même règle dans dreame-vacuum (`docked` : 3.2 = 1 ou 3), dont le robot se dit « Idle » aussi CHARGÉ SUR SA BASE.
+  Pas d'aspirateur ici : À VALIDER CHEZ TOF. `~/.local/share/eole/journal.txt` note chaque changement d'état (sans
+  secret) : le demander quand Éole raconte mal. PISTES, lues seulement pour lui, sens chez Dreame : 4.7 « task » (0 fini,
+  6 à 18 en pause), 4.17 « resume » (batterie trop faible, il reprendra après recharge : aujourd'hui annoncé « terminé »),
+  4.30 « cancel » (annulé), 4.18 « faults ».
+  Testé : `test_follow`, `arrete_en_route` d'ui_smoke (échouent sur la 1.1.2) ; capture `--stuck[=PANNE] --map --live`.
 - DEUX COLONNES (demande de Tof, capture à l'appui) : fenêtre ≥ `window.WIDE_SP` (1000 sp, Adw.Breakpoint →
   `MainWindow._set_wide` → `VacuumPage.set_wide` → `VacuumCard.set_wide`) — état et commandes au-dessus (en-tête
   image À CÔTÉ du nom, les quatre boutons sur une ligne), puis `map_row` horizontal : la carte (`MapSection`) à gauche,
@@ -128,8 +148,8 @@ de Tof) : Éole, le maître des vents, sur l'île flottante duquel abordent Ulys
   pièce LOCAL : action 4.1, [{piid 1: 18}, {piid 10: {"selects": [[pièce, passages, aspiration, eau, ordre]]}}].
   `ui/vacuum_map.py` : `MapView` (cairo, clic = pièce choisie), `MapSection` (pièces dans l'ordre de l'appli,
   aspiration / passages par pièce pour ce lancement, « Nettoyer N pièces », sauvegardes, déconnexion ; VALIDÉ chez
-  Tof : le WC lancé comme depuis Xiaomi Home ; pièces lancées DÉCOCHÉES toutes seules quand le robot a nettoyé
-  (statut 1 / 7 / 12) puis est revenu (2 / 6 / 8 / 13), `state_changed` ; choisies = couleur saturée et assombrie
+  Tof : le WC lancé comme depuis Xiaomi Home ; pièces lancées DÉCOCHÉES toutes seules quand le robot a fini et est
+  rentré (`job_over`) ; choisies = couleur saturée et assombrie
   (`dreame_map.vivid`), les autres presque effacées (`faded`) — demande de Tof, l'écart doit sauter aux yeux),
   `LoginDialog`. ZONES (demande de Tof) : bouton Pièces / Zones au-dessus de la carte ; en mode Zones, glisser =
   rectangle (`MapView._drag_*`, 30 cm au moins : `dreame_map.MIN_ZONE_MM`, 10 au plus), liste « Zone N · l × h m » avec
@@ -183,7 +203,8 @@ de Tof) : Éole, le maître des vents, sur l'île flottante duquel abordent Ulys
 ## Tests
 
 ```sh
-python3.12 -m unittest discover -s tests            # moteur : protocole miIO, carte, reprise d'Euryclée
+python3.12 -m unittest discover -s tests            # moteur : protocole miIO, suivi, carte, reprise d'Euryclée
+dbus-run-session -- python3.12 -m unittest tests.test_notify   # notifications (faux serveur)
 dbus-run-session -- xvfb-run -a python3.12 tests/ui_smoke.py   # doit finir par « Aucune erreur. »
 LANGUAGE=en … ; LANGUAGE=de …
 python3 -m pyflakes eole tests tools
@@ -194,8 +215,8 @@ fabriquée au même format (chiffrée, rism, cleanset, vw, fsm). `tests/demo_map
 `tests/demo.py` : dossiers XDG jetables. Pas d'aspirateur ici : les essais réels sont faits par Tof.
 Captures : `LANGUAGE=fr xvfb-run -a -s "-screen 0 1400x1100x24" python3.12 tools/screenshot.py SORTIE.png [--dark]
 [--size=LxH] [--empty] [--map [--live]] [--rooms=1,3 | --zones | --edit | --restrict] [--mapzoom=2] [--scroll=PX]
-[--prefs=general|vacuums|features]`. Site `site/img/` en anglais, 560x790 : dark (`--dark --map`), live (`--dark --map
---live --scroll=380`), editor (`--dark --map --restrict --scroll=380 --delay=2500`), control (`--dark --map
+[--stuck[=PANNE]] [--prefs=general|vacuums|features]`. Site `site/img/` en anglais, 560x790 : dark (`--dark --map`),
+live (`--dark --map --live --scroll=380`), editor (`--dark --map --restrict --scroll=380 --delay=2500`), control (`--dark --map
 --scroll=1500`), light (`--map --rooms=1,3 --scroll=380`) ; README `docs/captures/` en français (aspirateur, carte,
 editeur).
 

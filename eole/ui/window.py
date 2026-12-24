@@ -19,12 +19,7 @@ from ..settings import settings  # noqa: E402
 from .common import toast  # noqa: E402
 
 ICON = "eole-vacuum"
-
-# statuts du X20+ : nettoyage en cours / revenu sur sa base (ui/vacuum_map.MapSection en a les mêmes)
-CLEANING = {1, 7, 12}
-BACK = {2, 6, 8, 13}
-ERROR = 4
-
+HELP_DELAY_MS = 8000                         # il se dégage souvent seul ; et la carte dit entre-temps où il est
 
 WIDE_SP = 1000                               # deux colonnes au-delà (carte | liste)
 
@@ -38,7 +33,6 @@ class MainWindow(Adw.ApplicationWindow):
         self.set_size_request(360, 480)
         self.vacuum_page = None
         self.notifier = None
-        self._cleaning: dict = {}                # aspirateur → un nettoyage a été vu (pour « Nettoyage terminé »)
 
         view = Adw.ToolbarView()
         header = Adw.HeaderBar()
@@ -104,30 +98,30 @@ class MainWindow(Adw.ApplicationWindow):
         self.add_dialog = AddVacuumDialog(self, self.reload_vacuums)
         self.add_dialog.present()
 
-    def vacuum_changed(self, card, before: vb.VacuumState, state: vb.VacuumState):
-        """État lu (toutes les 5 à 20 s) : icône de la barre, et notifications — nettoyage terminé (le robot a
-        nettoyé puis est revenu sur sa base), erreur. Seulement si la fenêtre n'est pas au premier plan."""
+    def vacuum_changed(self, card, event: str):
+        """État lu (toutes les 5 à 20 s) : icône de la barre, et notifications d'après ce qui vient d'arriver
+        (`follow.Follow.feed`)."""
         self.get_application().tray_changed()
-        old, new = before.values.get("status"), state.values.get("status")
-        key = card.config.id
-        if new in CLEANING:
-            self._cleaning[key] = True
-        if old == new or not features.enabled("notify") or self.is_active():
-            if new in BACK:
-                self._cleaning[key] = False
-            return
-        if new in BACK and self._cleaning.get(key):
-            self._notify(key + ":done", tr("Nettoyage terminé"),
-                         tr("« {name} » est revenu sur sa base").format(name=card.config.name))
-        elif new == ERROR:
-            fault = state.values.get("fault")
-            self._notify(key + ":error", tr("« {name} » a besoin d'aide").format(name=card.config.name),
-                         tr("Erreur n° {n}").format(n=fault) if fault else tr("L'aspirateur signale une erreur"),
-                         urgent=True)
-        if new in BACK:
-            self._cleaning[key] = False
+        key, back = card.config.id, tr("« {name} » est revenu sur sa base").format(name=card.config.name)
+        if event in ("help", "away"):
+            GLib.timeout_add(HELP_DELAY_MS, self._ask_help, card)
+        elif card.follow.trouble is None and self.notifier is not None:
+            self.notifier.withdraw(key + ":error")       # reparti, ou rentré
+        if event in ("done", "back") and not self.is_active():
+            if event == "done":
+                self._notify(key + ":done", tr("Nettoyage terminé"), back)
+            else:
+                self._notify(key + ":done", back, tr("Le nettoyage avait été interrompu."))
+
+    def _ask_help(self, card):
+        """Il attend toujours de l'aide : dit même fenêtre au premier plan — on l'a peut-être laissée là en partant."""
+        if card.follow.trouble is not None and card.get_root() is self:      # pas retiré entre-temps
+            self._notify(card.config.id + ":error", *card.notice(), urgent=True)
+        return False
 
     def _notify(self, nid: str, title: str, body: str, urgent: bool = False):
+        if not features.enabled("notify"):
+            return
         if self.notifier is None:
             from .notify import Notifier
             self.notifier = Notifier(self.get_application())

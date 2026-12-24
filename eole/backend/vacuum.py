@@ -17,10 +17,8 @@ import time
 from dataclasses import dataclass, field
 from typing import Callable, Optional
 
-from . import miio, store
-
-from .models import MODELS  # descriptions des modèles : models.py
-
+from . import follow, miio, store
+from .models import MODELS, supported  # descriptions des modèles : models.py
 
 
 def station_button(spec: dict, name: str, status) -> str:
@@ -36,9 +34,6 @@ def station_button(spec: dict, name: str, status) -> str:
 def station_action(spec: dict, name: str, mode: str) -> str:
     running, stop, paused, resume = spec["station"][name]
     return {"stop": stop, "resume": resume or name}.get(mode, name)
-
-
-from .models import supported
 
 
 # ------------------------------------------------ fichier des aspirateurs
@@ -172,7 +167,7 @@ class VacuumLink(threading.Thread):
         self._put("rooms", list(selects))
 
     def _read(self):
-        props = self.spec["props"]
+        props, before = self.spec["props"], VacuumState(dict(self.state.values), self.state.online)
         try:
             got = self.dev.get_properties(list(props.values()))
         except miio.MiioError as e:
@@ -182,6 +177,7 @@ class VacuumLink(threading.Thread):
             by_key = {v: k for k, v in props.items()}
             self.state.values.update({by_key[k]: v for k, v in got.items() if k in by_key})
             self.state.online, self.state.error, self.state.seen = True, "", time.time()
+        follow.journal(self.config.name, before, self.state)
         self.post(self.config.id, VacuumState(dict(self.state.values), self.state.online, self.state.error,
                                               self.state.seen))
 
@@ -230,7 +226,7 @@ class VacuumLink(threading.Thread):
     def _loop(self):
         while not self._stopping.is_set():
             self._read()
-            working = self.state.values.get("status") in self.spec["working"]
+            working = self.state.values.get("status") in self.spec["working"] | self.spec["error"]
             wait = self.FAST if working or not self.state.online else self.SLOW
             deadline = time.monotonic() + wait
             while not self._stopping.is_set():

@@ -43,6 +43,12 @@ class FakeVacuum:
         self._stop = True
         self.sock.close()
 
+    def at(self, status: int, fault: int = 0, away=None):
+        """Dans cet état ; en charge ou non selon l'état, sauf si `away` le dit (« en attente », lui, ne le dit pas)."""
+        if away is None:
+            away = status in (1, 7, 10, 11, 12, 23) or status in (2, 3, 4) and self.props[(3, 2)] == 2
+        self.props.update({(2, 1): status, (2, 2): fault, (3, 2): 5 if status == 5 else 2 if away else 1})
+
     def stamp(self) -> int:
         return int(time.time() - self.start) + 1000
 
@@ -104,5 +110,6 @@ class FakeVacuum:
                 self.map_updates.append(params["in"])
             elif key == (3, 1):                  # start-charge
                 self.props[(2, 1)] = 5
+            self.at(self.props[(2, 1)])
             return {"did": params["did"], "siid": key[0], "aiid": key[1], "code": 0, "out": []}
         return "unknown_method"

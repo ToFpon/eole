@@ -3,8 +3,9 @@
 1. Sa spécification MIoT sur https://home.miot-spec.com/s/<modèle> : numéros de service / propriété (siid / piid)
    et d'action (siid / aiid) — statut, aspiration, pile, durées, entretien, actions nettoyer / pause / base…
    La copier dans un dictionnaire comme X20 (mêmes clés : l'interface ne montre que ce qu'un modèle déclare).
-2. Les valeurs d'états propres au modèle (`working`, `station`) : d'après la spécification, puis vérifiées chez
-   l'utilisateur (un statut inconnu s'affiche « État N », rien ne casse).
+2. Les valeurs d'états propres au modèle (`working`, `cleaning`, `docked`…, `station`) et de sa charge (`on_base`,
+   `off_base` : sans elle, on ne sait pas s'il est rentré) : d'après la spécification, puis vérifiées chez
+   l'utilisateur (un statut inconnu s'affiche « État N », rien ne casse ; ~/.local/share/eole/journal.txt les note).
 3. Carte (Dreame et Xiaomi « c1xx », comme le X20+) : `map_iv` = clé du modèle dans la table DEVICE_INFO de
    dreame-vacuum (Tasshack) — sans elle, la carte ne se déchiffre pas ; `map: False` si le modèle n'a pas de
    carte de ce type (l'onglet reste utile : état, commandes, réglages).
@@ -21,6 +22,8 @@ X20 = {
         "clean_time": (4, 2), "mop_mode": (4, 5), "waterbox": (4, 6), "child_lock": (4, 27),
         "brush_main": (9, 2), "brush_side": (10, 2), "filter": (11, 1), "mop": (18, 1),
         "volume": (7, 1), "total_time": (12, 2), "total_count": (12, 3),
+        # seulement notés au journal (backend/follow.py)
+        "detail": (4, 1), "task": (4, 7), "resume": (4, 17), "faults": (4, 18), "cancel": (4, 30),
     },
     "actions": {
         "start": (2, 1), "stop": (2, 2), "dock": (3, 1), "locate": (7, 1),
@@ -28,7 +31,11 @@ X20 = {
     },
     "suction": [0, 1, 2, 3],          # Silencieux, Standard, Fort, Maximum
     "mop_mode": [1, 2, 3],            # Faible, Moyen, Élevé
-    "working": {1, 5, 7, 9, 10, 11, 12, 21, 22, 23},
+    "working": {1, 5, 7, 9, 10, 11, 12, 21, 22, 23},     # il bouge, ou la station s'occupe de lui
+    "cleaning": {1, 7, 12},                              # aspire, lave le sol, les deux
+    "docked": {6, 8, 13},                                # rentré : en charge, séchage de la serpillière, chargé
+    "idle": {2}, "paused": {3}, "error": {4},            # arrêté, sur sa base ou n'importe où ailleurs
+    "on_base": {1, 3}, "off_base": {2, 5},               # charge (3.2) : 1 en charge, 2 non, 5 y retourne ; 3 chargé
     # Station : (action, état(s) où elle tourne, action qui l'arrête, état(s) en pause, action qui reprend).
     # La spécification n'a un « arrêt » propre que pour le séchage (2.9) ; lavage et vidage s'arrêtent par
     # stop-sweeping (2.2), qui met le lavage en pause (état 21 « WashingMopPause »).

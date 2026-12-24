@@ -14,6 +14,7 @@ sys.path.insert(0, HERE)
 
 TMP = tempfile.mkdtemp(prefix="eole-vac-")
 os.environ["XDG_CONFIG_HOME"] = os.path.join(TMP, "config")
+os.environ["XDG_DATA_HOME"] = os.path.join(TMP, "data")              # le journal des états
 
 from eole.backend import miio, vacuum  # noqa: E402
 from fake_miio import TOKEN, FakeVacuum  # noqa: E402

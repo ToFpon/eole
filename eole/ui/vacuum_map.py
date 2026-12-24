@@ -245,6 +245,13 @@ class MapView(Gtk.DrawingArea):
         self.map.robot, self.map.path = robot, path
         self.queue_draw()
 
+    alert = False                    # il attend de l'aide : cerclé de rouge
+
+    def set_alert(self, alert: bool):
+        if alert != self.alert:
+            self.alert = alert
+            self.queue_draw()
+
     def set_selected(self, selected: set):
         self.selected = set(selected)
         self._surface = None
@@ -296,6 +303,13 @@ class MapView(Gtk.DrawingArea):
             x, y = self._point(m, x_mm, y_mm)
             if 0 <= x < m.width and 0 <= y < m.height:
                 px, py = ox + x * scale, oy + y * scale
+                if self.alert and radius > 5:
+                    cr.arc(px, py, radius * 2.4, 0, 6.2832)
+                    cr.set_source_rgba(*WALL_RGB, 0.35)
+                    cr.fill_preserve()
+                    cr.set_source_rgb(*WALL_RGB)
+                    cr.set_line_width(2.5)
+                    cr.stroke()
                 cr.arc(px, py, radius, 0, 6.2832)
                 cr.set_source_rgb(*rgb)
                 cr.fill_preserve()
@@ -650,6 +664,10 @@ class MapSection(Gtk.Box):
         self._quiet = False
         self._live_id = 0
         self._live_busy = False
+        self.located = False                    # position du robot reçue depuis qu'il est sorti
+        self._asked = False                      # … demandée, pour un robot déjà en panne à l'ouverture d'Éole
+        self.launched = None                     # nettoyage lancé d'ici : (« rooms » / « zones », lesquelles)
+        self.seen_cleaning = False
 
         self.group = Adw.PreferencesGroup(title=tr("Carte et pièces"))
         self.tools = tools = Gtk.Box(spacing=6, valign=Gtk.Align.CENTER)
@@ -1048,11 +1066,6 @@ class MapSection(Gtk.Box):
             out.append((rid, rs["passes"], rs["suction"], rs["water"] + 1))   # eau gardée avec un cran de décalage
         return out
 
-    # statuts du X20+ : 1 aspire, 7 lave le sol, 12 aspire et lave = nettoyage en cours ; 2 en attente, 6 en charge,
-    # 8 sèche la serpillière, 13 chargé = de retour, nettoyage fini
-    CLEANING = {1, 7, 12}
-    BACK = {2, 6, 8, 13}
-
     def clean(self):
         if self.mode == "zones":
             zones = self.zone_list()
@@ -1083,6 +1096,21 @@ class MapSection(Gtk.Box):
             GLib.source_remove(self._live_id)
             self._live_id = 0
             self._live_tick(force=True)
+        if self.card.follow.trouble is None:
+            self._asked = False
+            if not live:
+                self.located = False            # rentré : sa dernière position ne dit plus où il est
+        elif not (self.located or self._asked or self.map is None):
+            self._asked = True                   # Éole s'est ouvert après la panne : où est-il ?
+            self._live_tick(force=True)
+
+    def robot_room(self) -> str:
+        """Nom de la pièce où il est, d'après la dernière position reçue ; « » si l'on ne sait pas."""
+        m = self.map
+        if m is None or not self.located or not m.has_robot:
+            return ""
+        room = m.rooms.get(dm.room_at(m, *m.to_image(*m.robot[:2])))
+        return room_label(room) if room is not None else ""
 
     def _cloud(self):
         if self.page.cloud is None:
@@ -1119,6 +1147,10 @@ class MapSection(Gtk.Box):
             self.view.set_live(m.robot, m.path)
         elif not self.zones and m.rooms:     # sans pièces (relevé tout juste commencé) : l'ancienne reste
             self.set_map(m, self.map_path)   # le robot a agrandi la carte : on la reprend entière
+        else:
+            return
+        self.located = m.has_robot
+        self.card.show_state()               # « Dans « Cuisine » · Depuis 15:42 »
 
     def stop_live(self):
         if self._live_id:
@@ -1134,22 +1166,24 @@ class MapSection(Gtk.Box):
         self._state_changed(status)
 
     def _state_changed(self, status):
-        """Pièces décochées toutes seules quand le nettoyage lancé d'ici est fini (demande de Tof) : le robot a
-        nettoyé puis est revenu (en charge, séchage, en attente). Suivi en direct de la carte (`_sync_live`)."""
+        """Suivi en direct de la carte (`_sync_live`) ; le nettoyage lancé d'ici a-t-il commencé ?"""
         self._sync_live(status)
-        launched = getattr(self, "launched", None)
-        if not launched:
-            return
-        if status in self.CLEANING:
+        if status in self.card.spec["cleaning"]:
             self.seen_cleaning = True
-        elif status in self.BACK and self.seen_cleaning:
-            kind, what = launched
+
+    def job_over(self, event: str):
+        """Nettoyage lancé d'ici fini (`Follow.feed`) : ses pièces sont décochées toutes seules (demande de Tof).
+        Interrompu, robot coincé ou reposé à la main : elles restent choisies, un clic les relance."""
+        if event not in ("done", "back", "carried") or not (self.launched and self.seen_cleaning):
+            return
+        kind, what = self.launched
+        self.launched = None
+        if event == "done":
             if kind == "rooms":
                 self.selected -= what
             else:
                 self.zones = [z for z in self.zones if z not in what]
                 self._fill_zones()
-            self.launched = None
             self._sync()
 
 

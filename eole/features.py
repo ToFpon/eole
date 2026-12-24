@@ -30,7 +30,7 @@ FEATURES = [
                "Mentor (l'assistant vocal) et les notifications continuent"),
             "go-bottom-symbolic"),
     Feature("notify", tr("Notifications"),
-            tr("Prévenir quand un nettoyage est fini ou que l'aspirateur signale une erreur, si la fenêtre n'est "
+            tr("Prévenir quand l'aspirateur a besoin d'aide, et quand un nettoyage est fini si la fenêtre n'est "
                "pas au premier plan"),
             "preferences-system-notifications-symbolic"),
 ]

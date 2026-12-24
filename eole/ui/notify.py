@@ -29,12 +29,25 @@ class Notifier:
     def __init__(self, app):
         self.app = app
         self._ids: dict[str, int] = {}           # notre identifiant → numéro rendu par le serveur (remplacement)
+        self._shown: set = set()
+
+    def withdraw(self, nid: str):
+        """Retire une notification qui n'est plus vraie."""
+        if nid not in self._shown:
+            return
+        self._shown.discard(nid)
+        self.app.withdraw_notification(nid)
+        bus, number = self.app.get_dbus_connection(), self._ids.pop(nid, 0)
+        if bus is not None and number:
+            bus.call("org.freedesktop.Notifications", "/org/freedesktop/Notifications", "org.freedesktop.Notifications",
+                     "CloseNotification", GLib.Variant("(u)", (number,)), None, Gio.DBusCallFlags.NONE, 3000, None, None)
 
     def send(self, nid: str, title: str, body: str, icon: str, transient: bool = False, urgent: bool = False):
         """transient : affichée normalement mais pas gardée dans la liste des notifications, comme
         `notify-send -e -u normal` de bt-notify (connexions Bluetooth). Vu chez Tof : en priorité BASSE, GNOME ne
         l'affichait pas, il la rangeait directement dans la liste. Gio.Notification n'a pas d'« éphémère » :
         ces notifications passent toujours par org.freedesktop.Notifications."""
+        self._shown.add(nid)
         if installed() and not transient:
             n = Gio.Notification.new(title)
             n.set_body(body)

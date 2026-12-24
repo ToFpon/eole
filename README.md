@@ -11,7 +11,9 @@ Your Xiaomi robot vacuum, controlled on your local network, with its map — in 
   every map on your computer (the password is never kept). Clean chosen rooms or drawn zones; per-room settings
   saved in the vacuum; live position and cleaning path while it cleans; zoom and move around.
 - **Map editor**: rename, merge and split rooms; virtual walls, no-go zones, no-mop zones.
-- **In the background** with an icon in the top bar, notifications (cleaning finished, error), and voice commands
+- **When it gets stuck**, Éole tells you why, what to do, in which room and since when — even once the vacuum itself has
+  given up and forgotten about it.
+- **In the background** with an icon in the top bar, notifications (cleaning finished, help needed), and voice commands
   with [Mentor](https://github.com/ToFpon/mentor).
 
 **Supported:** Xiaomi Robot Vacuum X20+ (`xiaomi.vacuum.c102gl`). Other models are added one by one, with their
@@ -74,7 +76,9 @@ Votre aspirateur robot Xiaomi piloté sur votre réseau local, avec sa carte —
 
 ![Éditeur](docs/captures/editeur.png)
 
-- **En arrière-plan** avec son icône dans la barre du haut, des notifications (nettoyage terminé, erreur), et les
+- **Quand il se coince**, Éole dit pourquoi, quoi faire, dans quelle pièce et depuis quand — même quand l'aspirateur, lui,
+  a renoncé et l'a oublié.
+- **En arrière-plan** avec son icône dans la barre du haut, des notifications (nettoyage terminé, besoin d'aide), et les
   commandes vocales de [Mentor](https://github.com/ToFpon/mentor).
 
 **Pris en charge :** Xiaomi Robot Vacuum X20+ (`xiaomi.vacuum.c102gl`). Les autres modèles s'ajoutent un par un, avec

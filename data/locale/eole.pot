@@ -31,15 +31,15 @@ msgstr ""
 msgid "Afficher Éole"
 msgstr ""
 
-#: eole/app.py:184 eole/ui/window.py:51
+#: eole/app.py:184 eole/ui/window.py:45
 msgid "Quitter"
 msgstr ""
 
-#: eole/app.py:181 eole/ui/vacuum.py:83
+#: eole/app.py:181 eole/ui/vacuum.py:99
 msgid "Nettoyer"
 msgstr ""
 
-#: eole/app.py:182 eole/ui/vacuum.py:26 eole/ui/vacuum.py:85
+#: eole/app.py:182 eole/ui/vacuum.py:101
 msgid "Retour à la base"
 msgstr ""
 
@@ -96,14 +96,342 @@ msgid "Notifications"
 msgstr ""
 
 #: eole/features.py:33
-msgid "Prévenir quand un nettoyage est fini ou que l'aspirateur signale une erreur, si la fenêtre n'est pas au premier plan"
+msgid "Prévenir quand l'aspirateur a besoin d'aide, et quand un nettoyage est fini si la fenêtre n'est pas au premier plan"
+msgstr ""
+
+#: eole/ui/faults.py:15
+msgid "Retirez-la et enlevez ce qui s'y est enroulé."
+msgstr ""
+
+#: eole/ui/faults.py:16
+msgid "Remettez-la en place, puis relancez-le."
+msgstr ""
+
+#: eole/ui/faults.py:14
+msgid "Dégagez-le, puis relancez-le."
+msgstr ""
+
+#: eole/ui/faults.py:14
+msgid "Reposez-le à plat sur le sol, puis relancez-le."
+msgstr ""
+
+#: eole/ui/faults.py:72
+msgid "Redémarrez l'aspirateur si elle revient."
+msgstr ""
+
+#: eole/ui/faults.py:13
+msgid "L'aspirateur signale une erreur"
+msgstr ""
+
+#: eole/ui/faults.py:18
+msgid "Ses roues ne touchent plus le sol"
+msgstr ""
+
+#: eole/ui/faults.py:19
+msgid "Il croit être au bord du vide"
+msgstr ""
+
+#: eole/ui/faults.py:20
+msgid "Essuyez les capteurs sous l'aspirateur et relancez-le loin des escaliers."
+msgstr ""
+
+#: eole/ui/faults.py:21
+msgid "Son pare-chocs est coincé"
+msgstr ""
+
+#: eole/ui/faults.py:21
+msgid "Tapotez-le doucement et retirez ce qui le gêne."
+msgstr ""
+
+#: eole/ui/faults.py:22
+msgid "Il est penché"
+msgstr ""
+
+#: eole/ui/faults.py:23
+msgid "Filtre bouché ou encore humide"
+msgstr ""
+
+#: eole/ui/faults.py:23
+msgid "Nettoyez le filtre ou laissez-le sécher."
+msgstr ""
+
+#: eole/ui/faults.py:24
+msgid "Brosse principale coincée"
+msgstr ""
+
+#: eole/ui/faults.py:25
+msgid "Brosse latérale coincée"
+msgstr ""
+
+#: eole/ui/faults.py:26
+msgid "Bac à poussière absent"
+msgstr ""
+
+#: eole/ui/faults.py:26 eole/ui/faults.py:27
+msgid "Remettez-le en place dans l'aspirateur."
+msgstr ""
+
+#: eole/ui/faults.py:27
+msgid "Réservoir d'eau absent"
+msgstr ""
+
+#: eole/ui/faults.py:28
+msgid "Réservoir d'eau vide"
+msgstr ""
+
+#: eole/ui/faults.py:28
+msgid "Remplissez-le, puis relancez l'aspirateur."
+msgstr ""
+
+#: eole/ui/faults.py:29
+msgid "Coincé, ou roue gauche bloquée"
+msgstr ""
+
+#: eole/ui/faults.py:29 eole/ui/faults.py:30
+msgid "Dégagez-le et retirez ce qui gêne ses roues."
+msgstr ""
+
+#: eole/ui/faults.py:30
+msgid "Coincé, ou roue droite bloquée"
+msgstr ""
+
+#: eole/ui/faults.py:31
+msgid "Coincé : il ne peut plus tourner"
+msgstr ""
+
+#: eole/ui/faults.py:32
+msgid "Coincé : il ne peut plus avancer"
+msgstr ""
+
+#: eole/ui/faults.py:33
+msgid "Coincé"
+msgstr ""
+
+#: eole/ui/faults.py:34
+msgid "Coincé entre les tables et les chaises"
+msgstr ""
+
+#: eole/ui/faults.py:35
+msgid "Coincé dans un passage étroit"
+msgstr ""
+
+#: eole/ui/faults.py:36
+msgid "Coincé sur un seuil"
+msgstr ""
+
+#: eole/ui/faults.py:37
+msgid "Coincé sous un meuble"
+msgstr ""
+
+#: eole/ui/faults.py:38
+msgid "Arrêté par un obstacle"
+msgstr ""
+
+#: eole/ui/faults.py:38
+msgid "Retirez l'obstacle, puis relancez-le."
+msgstr ""
+
+#: eole/ui/faults.py:39
+msgid "Arrêté devant une personne ou un animal"
+msgstr ""
+
+#: eole/ui/faults.py:39
+msgid "Laissez-lui le passage, puis relancez-le."
+msgstr ""
+
+#: eole/ui/faults.py:40
+msgid "Passage bloqué"
+msgstr ""
+
+#: eole/ui/faults.py:40
+msgid "Ouvrez les portes et dégagez le passage, puis relancez-le."
+msgstr ""
+
+#: eole/ui/faults.py:41
+msgid "Il glisse sur le sol"
+msgstr ""
+
+#: eole/ui/faults.py:41
+msgid "Essuyez le sol et ses roues, puis relancez-le."
+msgstr ""
+
+#: eole/ui/faults.py:42
+msgid "Il glisse sur un tapis"
+msgstr ""
+
+#: eole/ui/faults.py:42 eole/ui/faults.py:43
+msgid "Posez-le hors du tapis, puis relancez-le."
+msgstr ""
+
+#: eole/ui/faults.py:43
+msgid "Il est sur un tapis"
+msgstr ""
+
+#: eole/ui/faults.py:44
+msgid "Il est dans une zone interdite"
+msgstr ""
+
+#: eole/ui/faults.py:44
+msgid "Posez-le en dehors, puis relancez-le."
+msgstr ""
+
+#: eole/ui/faults.py:45
+msgid "Il est dans une zone masquée de la carte"
+msgstr ""
+
+#: eole/ui/faults.py:45
+msgid "Posez-le ailleurs, puis relancez-le."
+msgstr ""
+
+#: eole/ui/faults.py:46
+msgid "Champ magnétique trop fort"
+msgstr ""
+
+#: eole/ui/faults.py:46
+msgid "Éloignez-le de l'aimant, puis relancez-le."
+msgstr ""
+
+#: eole/ui/faults.py:47
+msgid "Sa tourelle laser est gênée"
+msgstr ""
+
+#: eole/ui/faults.py:47
+msgid "Retirez ce qui la bloque, sur le dessus de l'aspirateur."
+msgstr ""
+
+#: eole/ui/faults.py:48
+msgid "Un de ses capteurs est sale ou en panne"
+msgstr ""
+
+#: eole/ui/faults.py:49
+msgid "Essuyez ses capteurs ; si cela continue, redémarrez l'aspirateur."
+msgstr ""
+
+#: eole/ui/faults.py:50
+msgid "Il ne trouve pas sa base"
+msgstr ""
+
+#: eole/ui/faults.py:50
+msgid "Vérifiez qu'elle est branchée et que rien ne la cache."
+msgstr ""
+
+#: eole/ui/faults.py:51
+msgid "Sa base n'a pas de courant"
+msgstr ""
+
+#: eole/ui/faults.py:51
+msgid "Vérifiez qu'elle est bien branchée."
+msgstr ""
+
+#: eole/ui/faults.py:52
+msgid "Batterie trop faible"
+msgstr ""
+
+#: eole/ui/faults.py:52
+msgid "Reposez-le sur sa base."
+msgstr ""
+
+#: eole/ui/faults.py:53
+msgid "Il ne charge pas"
+msgstr ""
+
+#: eole/ui/faults.py:53
+msgid "Essuyez ses contacts de charge et ceux de sa base."
+msgstr ""
+
+#: eole/ui/faults.py:54
+msgid "Batterie trop chaude ou trop froide"
+msgstr ""
+
+#: eole/ui/faults.py:54
+msgid "Attendez qu'elle revienne à une température normale."
+msgstr ""
+
+#: eole/ui/faults.py:55
+msgid "Serpillière décrochée"
+msgstr ""
+
+#: eole/ui/faults.py:56
+msgid "Serpillière mal posée"
+msgstr ""
+
+#: eole/ui/faults.py:57
+msgid "La serpillière ne tourne plus"
+msgstr ""
+
+#: eole/ui/faults.py:57
+msgid "Retirez ce qui la bloque, puis relancez-le."
+msgstr ""
+
+#: eole/ui/faults.py:58
+msgid "Sac à poussière plein, ou conduit bouché"
+msgstr ""
+
+#: eole/ui/faults.py:59
+msgid "Changez le sac ou dégagez le conduit de la station."
+msgstr ""
+
+#: eole/ui/faults.py:60
+msgid "Station ouverte, ou sac à poussière absent"
+msgstr ""
+
+#: eole/ui/faults.py:61
+msgid "Vérifiez le sac et refermez le couvercle de la station."
+msgstr ""
+
+#: eole/ui/faults.py:62
+msgid "Réservoir d'eau propre absent"
+msgstr ""
+
+#: eole/ui/faults.py:62 eole/ui/faults.py:66
+msgid "Remettez-le en place dans la station."
+msgstr ""
+
+#: eole/ui/faults.py:63
+msgid "Presque plus d'eau propre"
+msgstr ""
+
+#: eole/ui/faults.py:63
+msgid "Remplissez le réservoir d'eau propre de la station."
+msgstr ""
+
+#: eole/ui/faults.py:64
+msgid "Réservoir d'eau sale plein ou absent"
+msgstr ""
+
+#: eole/ui/faults.py:64
+msgid "Videz-le et remettez-le en place."
+msgstr ""
+
+#: eole/ui/faults.py:65
+msgid "L'eau sale ne s'évacue plus"
+msgstr ""
+
+#: eole/ui/faults.py:65
+msgid "Nettoyez le réservoir d'eau sale et son conduit."
+msgstr ""
+
+#: eole/ui/faults.py:66
+msgid "Bac de lavage mal posé"
+msgstr ""
+
+#: eole/ui/faults.py:67
+msgid "Bac de lavage à nettoyer"
+msgstr ""
+
+#: eole/ui/faults.py:67
+msgid "Nettoyez le bac de lavage de la station."
+msgstr ""
+
+#: eole/ui/faults.py:72
+msgid "Erreur n° {n}"
 msgstr ""
 
 #: eole/ui/preferences.py:46
 msgid "Style"
 msgstr ""
 
-#: eole/ui/preferences.py:36 eole/ui/window.py:49
+#: eole/ui/preferences.py:36 eole/ui/window.py:43
 msgid "Préférences"
 msgstr ""
 
@@ -167,7 +495,7 @@ msgstr ""
 msgid "Chaque fonctionnalité s'active ou se coupe tout de suite, sans redémarrer Éole"
 msgstr ""
 
-#: eole/ui/preferences.py:89 eole/ui/vacuum_map.py:1364
+#: eole/ui/preferences.py:89 eole/ui/vacuum_map.py:1398
 msgid "Retirer"
 msgstr ""
 
@@ -175,319 +503,355 @@ msgstr ""
 msgid "En local, avec le token de l'aspirateur. Pris en charge : {models}."
 msgstr ""
 
-#: eole/ui/vacuum.py:35
+#: eole/ui/vacuum.py:38
 msgid "Silencieux"
 msgstr ""
 
-#: eole/ui/vacuum.py:35
+#: eole/ui/vacuum.py:38
 msgid "Standard"
 msgstr ""
 
-#: eole/ui/vacuum.py:35
+#: eole/ui/vacuum.py:38
 msgid "Fort"
 msgstr ""
 
-#: eole/ui/vacuum.py:35
+#: eole/ui/vacuum.py:38
 msgid "Turbo"
 msgstr ""
 
-#: eole/ui/vacuum.py:39
+#: eole/ui/vacuum.py:42
 msgid "Faible"
 msgstr ""
 
-#: eole/ui/vacuum.py:39
+#: eole/ui/vacuum.py:42
 msgid "Moyen"
 msgstr ""
 
-#: eole/ui/vacuum.py:39
+#: eole/ui/vacuum.py:42
 msgid "Élevé"
 msgstr ""
 
-#: eole/ui/vacuum.py:31 eole/ui/vacuum.py:248
+#: eole/ui/vacuum.py:49
+msgid "Depuis {time}"
+msgstr ""
+
+#: eole/ui/vacuum.py:49
+msgid "Depuis le {date} à {time}"
+msgstr ""
+
+#: eole/ui/vacuum.py:34
 msgid "Pas encore de nouvelles"
 msgstr ""
 
-#: eole/ui/vacuum.py:47
+#: eole/ui/vacuum.py:62
 msgid "{h} h {m:02d}"
 msgstr ""
 
-#: eole/ui/vacuum.py:110 eole/ui/vacuum_map.py:38 eole/ui/vacuum_map.py:737 eole/ui/vacuum_map.py:844
+#: eole/ui/vacuum.py:126 eole/ui/vacuum_map.py:38 eole/ui/vacuum_map.py:755 eole/ui/vacuum_map.py:862
 msgid "Aspiration"
 msgstr ""
 
-#: eole/ui/vacuum.py:114 eole/ui/vacuum_map.py:741
+#: eole/ui/vacuum.py:130 eole/ui/vacuum_map.py:759
 msgid "Débit d'eau de la serpillière"
 msgstr ""
 
-#: eole/ui/vacuum.py:246 eole/ui/vacuum.py:261
+#: eole/ui/vacuum.py:263
+msgid "Arrêté hors de sa base"
+msgstr ""
+
+#: eole/ui/vacuum.py:267
+msgid "En attente hors de sa base"
+msgstr ""
+
+#: eole/ui/vacuum.py:275
+msgid "Reposez-le sur sa base, ou essayez « Retour à la base »."
+msgstr ""
+
+#: eole/ui/vacuum.py:302 eole/ui/vacuum.py:294
 msgid "Injoignable"
 msgstr ""
 
-#: eole/ui/vacuum.py:26
+#: eole/ui/vacuum.py:29
 msgid "Aspire"
 msgstr ""
 
-#: eole/ui/vacuum.py:26
+#: eole/ui/vacuum.py:29
 msgid "En attente"
 msgstr ""
 
-#: eole/ui/vacuum.py:26
+#: eole/ui/vacuum.py:29
 msgid "En pause"
 msgstr ""
 
-#: eole/ui/vacuum.py:26
+#: eole/ui/vacuum.py:29
 msgid "Erreur"
 msgstr ""
 
-#: eole/ui/vacuum.py:27
+#: eole/ui/vacuum.py:29
+msgid "Rentre à sa base"
+msgstr ""
+
+#: eole/ui/vacuum.py:30
 msgid "En charge"
 msgstr ""
 
-#: eole/ui/vacuum.py:27
+#: eole/ui/vacuum.py:30
 msgid "Lave le sol"
 msgstr ""
 
-#: eole/ui/vacuum.py:27
+#: eole/ui/vacuum.py:30
 msgid "Sèche la serpillière"
 msgstr ""
 
-#: eole/ui/vacuum.py:27
+#: eole/ui/vacuum.py:30
 msgid "Lave la serpillière"
 msgstr ""
 
-#: eole/ui/vacuum.py:28
+#: eole/ui/vacuum.py:31
 msgid "Va laver la serpillière"
 msgstr ""
 
-#: eole/ui/vacuum.py:28
+#: eole/ui/vacuum.py:31
 msgid "Cartographie"
 msgstr ""
 
-#: eole/ui/vacuum.py:28
+#: eole/ui/vacuum.py:31
 msgid "Aspire et lave"
 msgstr ""
 
-#: eole/ui/vacuum.py:29
+#: eole/ui/vacuum.py:32
 msgid "Chargé"
 msgstr ""
 
-#: eole/ui/vacuum.py:29
+#: eole/ui/vacuum.py:32
 msgid "Mise à jour"
 msgstr ""
 
-#: eole/ui/vacuum.py:29
+#: eole/ui/vacuum.py:32
 msgid "Vérifie l'eau"
 msgstr ""
 
-#: eole/ui/vacuum.py:29
+#: eole/ui/vacuum.py:32
 msgid "Lavage en pause"
 msgstr ""
 
-#: eole/ui/vacuum.py:30
+#: eole/ui/vacuum.py:33
 msgid "Vide le bac"
 msgstr ""
 
-#: eole/ui/vacuum.py:30
+#: eole/ui/vacuum.py:33
 msgid "Nettoyage à distance"
 msgstr ""
 
-#: eole/ui/vacuum.py:46
+#: eole/ui/vacuum.py:61
 msgid "{n} min"
 msgstr ""
 
-#: eole/ui/vacuum.py:84
+#: eole/ui/vacuum.py:100
 msgid "Pause"
 msgstr ""
 
-#: eole/ui/vacuum.py:86
+#: eole/ui/vacuum.py:102
 msgid "Localiser"
 msgstr ""
 
-#: eole/ui/vacuum.py:109
+#: eole/ui/vacuum.py:125
 msgid "Réglages"
 msgstr ""
 
-#: eole/ui/vacuum.py:118
+#: eole/ui/vacuum.py:134
 msgid "Verrouillage enfant"
 msgstr ""
 
-#: eole/ui/vacuum.py:119
+#: eole/ui/vacuum.py:135
 msgid "Les boutons de l'aspirateur ne répondent plus"
 msgstr ""
 
-#: eole/ui/vacuum.py:125
+#: eole/ui/vacuum.py:141
 msgid "Volume de la voix"
 msgstr ""
 
-#: eole/ui/vacuum.py:137
+#: eole/ui/vacuum.py:153
 msgid "Station"
 msgstr ""
 
-#: eole/ui/vacuum.py:139
+#: eole/ui/vacuum.py:155
 msgid "Vider le bac à poussière"
 msgstr ""
 
-#: eole/ui/vacuum.py:139
+#: eole/ui/vacuum.py:155
 msgid "Laver la serpillière"
 msgstr ""
 
-#: eole/ui/vacuum.py:140
+#: eole/ui/vacuum.py:156
 msgid "Sécher la serpillière"
 msgstr ""
 
-#: eole/ui/vacuum.py:152
+#: eole/ui/vacuum.py:168
 msgid "Entretien"
 msgstr ""
 
-#: eole/ui/vacuum.py:152
+#: eole/ui/vacuum.py:168
 msgid "Durée de vie restante des pièces"
 msgstr ""
 
-#: eole/ui/vacuum.py:154
+#: eole/ui/vacuum.py:170
 msgid "Brosse principale"
 msgstr ""
 
-#: eole/ui/vacuum.py:154
+#: eole/ui/vacuum.py:170
 msgid "Brosse latérale"
 msgstr ""
 
-#: eole/ui/vacuum.py:155
+#: eole/ui/vacuum.py:171
 msgid "Filtre"
 msgstr ""
 
-#: eole/ui/vacuum.py:155
+#: eole/ui/vacuum.py:171
 msgid "Serpillière"
 msgstr ""
 
-#: eole/ui/vacuum.py:167
+#: eole/ui/vacuum.py:183
 msgid "Nettoyages"
 msgstr ""
 
-#: eole/ui/vacuum.py:168
+#: eole/ui/vacuum.py:184
 msgid "Dernier nettoyage"
 msgstr ""
 
-#: eole/ui/vacuum.py:172
+#: eole/ui/vacuum.py:188
 msgid "Depuis la mise en service"
 msgstr ""
 
-#: eole/ui/vacuum.py:437
+#: eole/ui/vacuum.py:308
+msgid "« {name} » est arrêté hors de sa base"
+msgstr ""
+
+#: eole/ui/vacuum.py:310
+msgid "« {name} » a besoin d'aide"
+msgstr ""
+
+#: eole/ui/vacuum.py:479
 msgid "Ajouter un aspirateur Xiaomi"
 msgstr ""
 
-#: eole/ui/vacuum.py:441 eole/ui/vacuum_map.py:471 eole/ui/vacuum_map.py:1232 eole/ui/vacuum_map.py:1250
+#: eole/ui/vacuum.py:483 eole/ui/vacuum_map.py:485 eole/ui/vacuum_map.py:1266 eole/ui/vacuum_map.py:1284
 msgid "Annuler"
 msgstr ""
 
-#: eole/ui/vacuum.py:444
+#: eole/ui/vacuum.py:486
 msgid "Ajouter"
 msgstr ""
 
-#: eole/ui/vacuum.py:451
+#: eole/ui/vacuum.py:493
 msgid "Le token se récupère une fois avec votre compte Xiaomi, par exemple avec « Xiaomi Cloud Tokens Extractor ». Ensuite, tout passe en local. Donnez à l'aspirateur une adresse IP fixe dans votre box."
 msgstr ""
 
-#: eole/ui/vacuum.py:454
+#: eole/ui/vacuum.py:496
 msgid "Coller la sortie de l'extracteur"
 msgstr ""
 
-#: eole/ui/vacuum.py:455
+#: eole/ui/vacuum.py:497
 msgid "Les lignes NAME, IP, TOKEN et MODEL remplissent les champs"
 msgstr ""
 
-#: eole/ui/vacuum.py:457
+#: eole/ui/vacuum.py:499
 msgid "Coller"
 msgstr ""
 
-#: eole/ui/vacuum.py:462
+#: eole/ui/vacuum.py:504
 msgid "Nom"
 msgstr ""
 
-#: eole/ui/vacuum.py:463
+#: eole/ui/vacuum.py:505
 msgid "Adresse IP"
 msgstr ""
 
-#: eole/ui/vacuum.py:464
+#: eole/ui/vacuum.py:506
 msgid "Token (32 caractères)"
 msgstr ""
 
-#: eole/ui/vacuum.py:465
+#: eole/ui/vacuum.py:507
 msgid "Modèle"
 msgstr ""
 
-#: eole/ui/vacuum.py:489
+#: eole/ui/vacuum.py:531
 msgid "Aucune ligne NAME, IP, TOKEN ou MODEL dans le presse-papiers"
 msgstr ""
 
-#: eole/ui/vacuum.py:31
+#: eole/ui/vacuum.py:34
 msgid "État {code}"
 msgstr ""
 
-#: eole/ui/vacuum.py:142 eole/ui/vacuum.py:281
+#: eole/ui/vacuum.py:158 eole/ui/vacuum.py:326
 msgid "Lancer"
 msgstr ""
 
-#: eole/ui/vacuum.py:392
-msgid "« {name} » a refusé la commande"
-msgstr ""
-
-#: eole/ui/vacuum.py:393
-msgid "« {name} » n'a pas répondu à la commande"
-msgstr ""
-
-#: eole/ui/vacuum.py:262
-msgid "Le token est refusé : récupérez-le de nouveau"
-msgstr ""
-
-#: eole/ui/vacuum.py:397
-msgid "Nettoyage des pièces lancé"
-msgstr ""
-
-#: eole/ui/vacuum.py:510
-msgid "Donnez-lui un nom"
-msgstr ""
-
-#: eole/ui/vacuum.py:511
-msgid "Adresse IP invalide (par exemple 192.168.0.40)"
-msgstr ""
-
-#: eole/ui/vacuum.py:512
-msgid "Le token fait 32 caractères (chiffres et lettres de a à f)"
-msgstr ""
-
-#: eole/ui/vacuum.py:271 eole/ui/window.py:125
-msgid "Erreur n° {n}"
-msgstr ""
-
-#: eole/ui/vacuum.py:399
-msgid "Nettoyage des zones lancé"
-msgstr ""
-
-#: eole/ui/vacuum.py:263
-msgid "Vérifiez qu'il est allumé et que son adresse ({ip}) n'a pas changé"
-msgstr ""
-
-#: eole/ui/vacuum.py:274
+#: eole/ui/vacuum.py:286
 msgid "Batterie {pct} %"
 msgstr ""
 
+#: eole/ui/vacuum.py:288
+msgid "Le token est refusé : récupérez-le de nouveau"
+msgstr ""
+
+#: eole/ui/vacuum.py:434
+msgid "« {name} » a refusé la commande"
+msgstr ""
+
+#: eole/ui/vacuum.py:435
+msgid "« {name} » n'a pas répondu à la commande"
+msgstr ""
+
 #: eole/ui/vacuum.py:281
+msgid "Dans « {room} »"
+msgstr ""
+
+#: eole/ui/vacuum.py:439
+msgid "Nettoyage des pièces lancé"
+msgstr ""
+
+#: eole/ui/vacuum.py:552
+msgid "Donnez-lui un nom"
+msgstr ""
+
+#: eole/ui/vacuum.py:553
+msgid "Adresse IP invalide (par exemple 192.168.0.40)"
+msgstr ""
+
+#: eole/ui/vacuum.py:554
+msgid "Le token fait 32 caractères (chiffres et lettres de a à f)"
+msgstr ""
+
+#: eole/ui/vacuum.py:289
+msgid "Vérifiez qu'il est allumé et que son adresse ({ip}) n'a pas changé"
+msgstr ""
+
+#: eole/ui/vacuum.py:441
+msgid "Nettoyage des zones lancé"
+msgstr ""
+
+#: eole/ui/vacuum.py:292
+msgid "Dernier état connu : « {what} »"
+msgstr ""
+
+#: eole/ui/vacuum.py:326
 msgid "Arrêter"
 msgstr ""
 
-#: eole/ui/vacuum.py:281
+#: eole/ui/vacuum.py:326
 msgid "Reprendre"
 msgstr ""
 
-#: eole/ui/vacuum.py:401
+#: eole/ui/vacuum.py:443
 msgid "Réglages des pièces enregistrés dans l'aspirateur"
 msgstr ""
 
-#: eole/ui/vacuum.py:513
+#: eole/ui/vacuum.py:555
 msgid "Modèle « {model} » pas encore pris en charge. Pris en charge : {models}. Pour ajouter le vôtre, ouvrez une demande sur GitHub (ToFpon/Eole)"
 msgstr ""
 
-#: eole/ui/vacuum.py:308
+#: eole/ui/vacuum.py:353
 msgid "{n} nettoyage"
 msgid_plural "{n} nettoyages"
 msgstr[0] ""
@@ -501,31 +865,31 @@ msgstr ""
 msgid "Aspiration et lavage"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:486
+#: eole/ui/vacuum_map.py:500
 msgid "Serveur"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:581 eole/ui/vacuum_map.py:571
+#: eole/ui/vacuum_map.py:595 eole/ui/vacuum_map.py:585
 msgid "Valider"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:747 eole/ui/vacuum_map.py:851
+#: eole/ui/vacuum_map.py:765 eole/ui/vacuum_map.py:869
 msgid "Passages"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:1249
+#: eole/ui/vacuum_map.py:1283
 msgid "Les deux pièces n'en feront plus qu'une. Pour revenir en arrière, il faudra la diviser de nouveau."
 msgstr ""
 
-#: eole/ui/vacuum_map.py:1263
+#: eole/ui/vacuum_map.py:1297
 msgid "La pièce sera coupée en deux le long de la ligne tracée ; la nouvelle pièce recevra un nom par défaut."
 msgstr ""
 
-#: eole/ui/vacuum_map.py:1484
+#: eole/ui/vacuum_map.py:1518
 msgid "Carte à jour, sauvegardée"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:1490
+#: eole/ui/vacuum_map.py:1524
 msgid "Déconnecté du compte Xiaomi (les cartes sauvegardées restent)"
 msgstr ""
 
@@ -537,273 +901,273 @@ msgstr ""
 msgid "Niveau {n}"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:467
+#: eole/ui/vacuum_map.py:481
 msgid "Compte Xiaomi"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:474
+#: eole/ui/vacuum_map.py:488
 msgid "Se connecter"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:481
+#: eole/ui/vacuum_map.py:495
 msgid "Seulement pour la carte : l'aspirateur ne la donne pas en local. Le mot de passe n'est jamais gardé ; Éole garde une clé de session dans un fichier privé."
 msgstr ""
 
-#: eole/ui/vacuum_map.py:484
+#: eole/ui/vacuum_map.py:498
 msgid "Courriel, téléphone ou identifiant Xiaomi"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:485
+#: eole/ui/vacuum_map.py:499
 msgid "Mot de passe"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:493
+#: eole/ui/vacuum_map.py:507
 msgid "Code"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:520
+#: eole/ui/vacuum_map.py:534
 msgid "Compte ou mot de passe refusé"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:654 eole/ui/vacuum_map.py:715
+#: eole/ui/vacuum_map.py:672 eole/ui/vacuum_map.py:733
 msgid "Carte et pièces"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:659
+#: eole/ui/vacuum_map.py:677
 msgid "Actualiser la carte (compte Xiaomi)"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:662
+#: eole/ui/vacuum_map.py:680
 msgid "Plus"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:665
+#: eole/ui/vacuum_map.py:683
 msgid "Ouvrir le dossier des sauvegardes"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:666
+#: eole/ui/vacuum_map.py:684
 msgid "Se déconnecter du compte Xiaomi"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:675
+#: eole/ui/vacuum_map.py:693
 msgid "Afficher la carte et nettoyer pièce par pièce"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:676
+#: eole/ui/vacuum_map.py:694
 msgid "L'aspirateur ne donne sa carte que par votre compte Xiaomi ; ensuite, le nettoyage des pièces passe en local"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:678
+#: eole/ui/vacuum_map.py:696
 msgid "Se connecter…"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:690
+#: eole/ui/vacuum_map.py:708
 msgid "Zoomer (molette)"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:691
+#: eole/ui/vacuum_map.py:709
 msgid "Dézoomer"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:692
+#: eole/ui/vacuum_map.py:710
 msgid "Carte entière"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:700 eole/ui/vacuum_map.py:724
+#: eole/ui/vacuum_map.py:718 eole/ui/vacuum_map.py:742
 msgid "Pièces"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:701 eole/ui/vacuum_map.py:731
+#: eole/ui/vacuum_map.py:719 eole/ui/vacuum_map.py:749
 msgid "Zones"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:702
+#: eole/ui/vacuum_map.py:720
 msgid "Modifier"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:703
+#: eole/ui/vacuum_map.py:721
 msgid "Renommer, fusionner ou diviser les pièces"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:704
+#: eole/ui/vacuum_map.py:722
 msgid "Interdits"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:705 eole/ui/vacuum_map.py:1277
+#: eole/ui/vacuum_map.py:723 eole/ui/vacuum_map.py:1311
 msgid "Murs virtuels et zones interdites"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:724
+#: eole/ui/vacuum_map.py:742
 msgid "Cochez les pièces à nettoyer, ou cliquez dessus sur la carte"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:733
+#: eole/ui/vacuum_map.py:751
 msgid "Tout effacer"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:752 eole/ui/vacuum_map.py:956
+#: eole/ui/vacuum_map.py:770 eole/ui/vacuum_map.py:974
 msgid "Nettoyer les pièces choisies"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:841
+#: eole/ui/vacuum_map.py:859
 msgid "Mode"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:847
+#: eole/ui/vacuum_map.py:865
 msgid "Sortie d'eau pour le lavage"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:952
+#: eole/ui/vacuum_map.py:970
 msgid "Nettoyer les zones"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:1160
+#: eole/ui/vacuum_map.py:1194
 msgid "Modifier la carte"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:1161
+#: eole/ui/vacuum_map.py:1195
 msgid "Cliquez sur une pièce pour la choisir ; pour la diviser, tracez une ligne qui la traverse. Les changements sont enregistrés dans l'aspirateur : Xiaomi Home les voit aussi."
 msgstr ""
 
-#: eole/ui/vacuum_map.py:1165
+#: eole/ui/vacuum_map.py:1199
 msgid "Renommer…"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:1169
+#: eole/ui/vacuum_map.py:1203
 msgid "Fusionner avec"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:1170
+#: eole/ui/vacuum_map.py:1204
 msgid "Fusionner…"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:1176 eole/ui/vacuum_map.py:1265
+#: eole/ui/vacuum_map.py:1210 eole/ui/vacuum_map.py:1299
 msgid "Diviser"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:1177
+#: eole/ui/vacuum_map.py:1211
 msgid "Diviser…"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:1194
+#: eole/ui/vacuum_map.py:1228
 msgid "Aucune pièce choisie"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:1195
+#: eole/ui/vacuum_map.py:1229
 msgid "Cliquez sur une pièce de la carte"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:1213
+#: eole/ui/vacuum_map.py:1247
 msgid "Ligne tracée : elle coupera la pièce en deux"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:1214
+#: eole/ui/vacuum_map.py:1248
 msgid "Tracez une ligne qui traverse la pièce, en glissant sur la carte"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:1278
+#: eole/ui/vacuum_map.py:1312
 msgid "Le robot ne franchit pas un mur virtuel et n'entre pas dans une zone interdite ; une zone sans lavage est seulement aspirée. Choisissez quoi tracer, puis glissez sur la carte."
 msgstr ""
 
-#: eole/ui/vacuum_map.py:1283
+#: eole/ui/vacuum_map.py:1317
 msgid "Mur"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:1283
+#: eole/ui/vacuum_map.py:1317
 msgid "Zone interdite"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:1283
+#: eole/ui/vacuum_map.py:1317
 msgid "Sans lavage"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:1291
+#: eole/ui/vacuum_map.py:1325
 msgid "Tracer"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:1295
+#: eole/ui/vacuum_map.py:1329
 msgid "Aucun mur virtuel ni zone interdite"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:1302
+#: eole/ui/vacuum_map.py:1336
 msgid "Annuler les changements"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:1304
+#: eole/ui/vacuum_map.py:1338
 msgid "Enregistrer dans l'aspirateur"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:1353
+#: eole/ui/vacuum_map.py:1387
 msgid "Mur virtuel {n}"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:1354
+#: eole/ui/vacuum_map.py:1388
 msgid "Zone interdite {n}"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:1355
+#: eole/ui/vacuum_map.py:1389
 msgid "Zone sans lavage {n}"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:1419
+#: eole/ui/vacuum_map.py:1453
 msgid "Pièce renommée"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:1481
+#: eole/ui/vacuum_map.py:1515
 msgid "Carte reçue sans pièces : l'ancienne reste affichée"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:523
+#: eole/ui/vacuum_map.py:537
 msgid "Réponse inattendue de Xiaomi ({msg})"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:530
+#: eole/ui/vacuum_map.py:544
 msgid "Donnez le compte et le mot de passe"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:563
+#: eole/ui/vacuum_map.py:577
 msgid "Recopiez les caractères de l'image"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:585
+#: eole/ui/vacuum_map.py:599
 msgid "Xiaomi a envoyé un code à {dest}"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:924
+#: eole/ui/vacuum_map.py:942
 msgid "{n} passage"
 msgid_plural "{n} passages"
 msgstr[0] ""
 msgstr[1] ""
 
-#: eole/ui/vacuum_map.py:1002
+#: eole/ui/vacuum_map.py:1020
 msgid "Retirer cette zone"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:1198
+#: eole/ui/vacuum_map.py:1232
 msgid "Pendant un nettoyage, la carte ne se modifie pas"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:1231
+#: eole/ui/vacuum_map.py:1265
 msgid "Renommer « {name} »"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:1248
+#: eole/ui/vacuum_map.py:1282
 msgid "Fusionner « {a} » et « {b} » ?"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:1262
+#: eole/ui/vacuum_map.py:1296
 msgid "Diviser « {name} » ?"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:1428
+#: eole/ui/vacuum_map.py:1462
 msgid "Murs virtuels et zones interdites enregistrés dans l'aspirateur"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:1432
+#: eole/ui/vacuum_map.py:1466
 msgid "Carte modifiée : elle va être actualisée"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:1471
+#: eole/ui/vacuum_map.py:1505
 msgid "Session Xiaomi expirée : reconnectez-vous"
 msgstr ""
 
@@ -847,102 +1211,98 @@ msgstr ""
 msgid "Dressing"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:518
+#: eole/ui/vacuum_map.py:532
 msgid "Pas de connexion aux serveurs de Xiaomi ({msg})"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:522
+#: eole/ui/vacuum_map.py:536
 msgid "Code refusé ou expiré ({msg})"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:731
+#: eole/ui/vacuum_map.py:749
 msgid "Tracez des rectangles sur la carte en glissant ({n} au plus)"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:826
+#: eole/ui/vacuum_map.py:844
 msgid "Carte du {when}"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:952
+#: eole/ui/vacuum_map.py:970
 msgid "Nettoyer {n} zone"
 msgid_plural "Nettoyer {n} zones"
 msgstr[0] ""
 msgstr[1] ""
 
-#: eole/ui/vacuum_map.py:955
+#: eole/ui/vacuum_map.py:973
 msgid "Nettoyer {n} pièce"
 msgid_plural "Nettoyer {n} pièces"
 msgstr[0] ""
 msgstr[1] ""
 
-#: eole/ui/vacuum_map.py:978
+#: eole/ui/vacuum_map.py:996
 msgid "{n} zones au plus"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:1232
+#: eole/ui/vacuum_map.py:1266
 msgid "Renommer"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:1250
+#: eole/ui/vacuum_map.py:1284
 msgid "Fusionner"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:1325
+#: eole/ui/vacuum_map.py:1359
 msgid "{n} murs et zones au plus"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:999
+#: eole/ui/vacuum_map.py:1017
 msgid "Zone {n}"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:1000 eole/ui/vacuum_map.py:1360
+#: eole/ui/vacuum_map.py:1018 eole/ui/vacuum_map.py:1394
 msgid "{w} × {h} m"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:1358
+#: eole/ui/vacuum_map.py:1392
 msgid "{len} m"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:1474
+#: eole/ui/vacuum_map.py:1508
 msgid "Carte pas reçue ({msg})"
 msgstr ""
 
-#: eole/ui/vacuum_map.py:1476
+#: eole/ui/vacuum_map.py:1510
 msgid "Carte illisible ({msg})"
 msgstr ""
 
-#: eole/ui/window.py:50
+#: eole/ui/window.py:44
 msgid "À propos d'Éole"
 msgstr ""
 
-#: eole/ui/window.py:45 eole/ui/window.py:61
+#: eole/ui/window.py:39 eole/ui/window.py:55
 msgid "Ajouter un aspirateur…"
 msgstr ""
 
-#: eole/ui/window.py:120
-msgid "Nettoyage terminé"
-msgstr ""
-
-#: eole/ui/window.py:53
+#: eole/ui/window.py:47
 msgid "Menu principal"
 msgstr ""
 
-#: eole/ui/window.py:58
+#: eole/ui/window.py:52
 msgid "Éole pilote votre aspirateur robot Xiaomi en local, avec son token, et affiche sa carte par votre compte Xiaomi. Pris en charge : {models}."
 msgstr ""
 
-#: eole/ui/window.py:121
+#: eole/ui/window.py:105
 msgid "« {name} » est revenu sur sa base"
 msgstr ""
 
-#: eole/ui/window.py:125
-msgid "L'aspirateur signale une erreur"
+#: eole/ui/window.py:112
+msgid "Nettoyage terminé"
 msgstr ""
 
-#: eole/ui/window.py:124
-msgid "« {name} » a besoin d'aide"
+#: eole/ui/window.py:114
+msgid "Le nettoyage avait été interrompu."
 msgstr ""
 
-#: eole/ui/window.py:78
+#: eole/ui/window.py:72
 msgid "Aspirateur repris d'Euryclée"
 msgstr ""
