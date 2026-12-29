@@ -1,3 +1,19 @@
+eole (1.3.0~noble1) noble; urgency=medium
+
+  * Pause et arrêt sont maintenant deux choses différentes : « Reprendre »
+    continue un nettoyage en pause, « Arrêter » l'abandonne. Aussi pour le
+    retour vers la base, le lavage et le séchage de la serpillière, et
+    depuis l'icône de la barre.
+  * Rentré laver sa serpillière ou se recharger en cours de route : plus
+    de « Nettoyage terminé ».
+  * Pendant un nettoyage, on ne choisit plus d'autres pièces ni d'autres
+    zones, et Éole dit pourquoi.
+  * Le tracé du dernier nettoyage ne se montre que dans son mode, Pièces
+    ou Zones.
+  * Carte et réglages des pièces relus quand Éole s'ouvre.
+
+ -- Tof <nourpon@gmail.com>  Tue, 29 Dec 2026 11:12:00 +0000
+
 eole (1.2.0~noble1) noble; urgency=medium
 
   * Aspirateur coincé : Éole dit pourquoi, quoi faire, dans quelle pièce

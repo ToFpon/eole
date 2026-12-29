@@ -72,8 +72,7 @@ de Tof) : Éole, le maître des vents, sur l'île flottante duquel abordent Ulys
     Éole ne savait PAS arrêter, et « Arrêter » du lavage mettait en pause). `vacuum.main_action` (Nettoyer / Pause / Reprendre),
     `stop_action` (nettoyage, retour, lavage, séchage 2.9, vidage 2.2 ; l'infobulle dit lequel), aussi dans l'icône de la barre. Retour
     mis en pause (`Follow.returning`) : « Reprendre » le fait rentrer. Arrêté d'ici (`Follow.halt` / `go`) : ni « terminé »,
-    ni « a besoin d'aide ». Mentor : « stop » reste une pause. 4.2 PAS ESSAYÉ sur un vrai X20+ : À VALIDER CHEZ TOF, surtout
-    pendant le retour et le lavage.
+    ni « a besoin d'aide ». Mentor : « stop » reste une pause. VALIDÉ chez Tof sur son X20+ (« c'est nickel », 29/12/2026).
   - Nettoyage en cours (`vacuum.busy`) : pièces et zones refusées, ET DIT (`MapSection.locked`, `tell_locked`) ; permis en pause,
     et sur la base. VacuumRooms de Mentor refusé aussi (avant : il remplaçait le nettoyage en cours).
   - Tracé : montré pendant le nettoyage, puis seulement dans son mode (`path_kind`, réglage `path_kinds`).
@@ -271,4 +270,5 @@ dpkg-buildpackage, lintian sans remarque, appstreamcli validate (note pédante),
    site, README.
 2. FAIT et publié en 1.1.0 (validé par Tof : « nickel ») : deux colonnes en fenêtre large (carte | liste du mode).
    FAIT et publié en 1.2.0 (accord de Tof : « nickel ») : robot coincé, raison / pièce / heure au lieu de « terminé ».
+   FAIT et publié en 1.3.0 (validé par Tof : « nickel ») : pause ou arrêt, rentré ou fini, tracé dans son mode.
 3. Ensuite : d'autres modèles, un par un, avec leurs propriétaires.

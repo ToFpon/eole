@@ -5,7 +5,7 @@ Your Xiaomi robot vacuum, controlled on your local network, with its map — in 
 ![Éole](site/img/dark.png)
 
 - **Control, locally** (miIO protocol, with the vacuum's token — no cloud for the commands): state, battery, clean,
-  pause, back to the dock, locate; suction, mop water flow, child lock, voice volume; the dock (empty the dust bin,
+  pause or stop, back to the dock, locate; suction, mop water flow, child lock, voice volume; the dock (empty the dust bin,
   wash and dry the mop, and stop them); upkeep of brushes, filter and mop.
 - **Map and rooms**: the vacuum only hands its map to your Xiaomi account, so Éole fetches it on request and keeps
   every map on your computer (the password is never kept). Clean chosen rooms or drawn zones; per-room settings
@@ -61,7 +61,7 @@ Votre aspirateur robot Xiaomi piloté sur votre réseau local, avec sa carte —
 ![Éole](docs/captures/aspirateur.png)
 
 - **Pilotage en local** (protocole miIO, avec le token de l'aspirateur — aucun cloud pour les commandes) : état,
-  batterie, nettoyer, pause, retour à la base, localiser ; aspiration, débit d'eau, verrouillage enfant, volume de la
+  batterie, nettoyer, pause ou arrêt, retour à la base, localiser ; aspiration, débit d'eau, verrouillage enfant, volume de la
   voix ; la station (vider le bac, laver et sécher la serpillière, et les arrêter) ; entretien des brosses, du filtre
   et de la serpillière.
 - **Carte et pièces** : l'aspirateur ne donne sa carte qu'à votre compte Xiaomi ; Éole la demande quand vous le voulez
