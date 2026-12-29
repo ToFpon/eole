@@ -9,6 +9,7 @@ import datetime
 import os
 import math
 import threading
+import time
 from typing import Callable, Optional
 
 import cairo
@@ -21,6 +22,7 @@ from gi.repository import Adw, Gdk, GLib, Gtk  # noqa: E402
 from ..backend import dreame_map as dm  # noqa: E402
 from ..backend import xiaomi_cloud as xc  # noqa: E402
 from ..i18n import decimal, tr  # noqa: E402
+from ..settings import settings  # noqa: E402
 from .common import DialogWindow, combo_row  # noqa: E402
 
 
@@ -80,6 +82,9 @@ class MapView(Gtk.DrawingArea):
         self.on_toggle = on_toggle
         self.on_zone = on_zone
         self.on_view_changed: Optional[Callable[[], None]] = None
+        self.locked = False              # nettoyage en cours : ni pièce ni zone à choisir
+        self.on_locked: Optional[Callable[[], None]] = None
+        self.show_path = True            # tracé du dernier nettoyage : seulement dans son mode
         self.set_draw_func(self._draw)
         click = Gtk.GestureClick()
         click.connect("released", self._clicked)
@@ -112,7 +117,21 @@ class MapView(Gtk.DrawingArea):
         self._surface = None
         self.queue_draw()
 
+    def set_locked(self, locked: bool):
+        if locked != self.locked:
+            self.locked = locked
+            self._drag = None if self.mode == "zones" else self._drag
+            self.set_cursor(Gdk.Cursor.new_from_name(self._cursor_name()))
+            self.queue_draw()
+
+    def set_show_path(self, show: bool):
+        if show != self.show_path:
+            self.show_path = show
+            self.queue_draw()
+
     def _cursor_name(self) -> str:
+        if self.locked and self.mode in ("rooms", "zones"):
+            return "not-allowed"
         return "crosshair" if self.mode in DRAW_MODES else "pointer"
 
     def set_restricted(self, walls: list, no_go: list, no_mop: list):
@@ -170,7 +189,10 @@ class MapView(Gtk.DrawingArea):
             return
         button = gesture.get_current_button() if gesture is not None else 1
         self._moved = False
-        if self.mode not in DRAW_MODES or button != 1:
+        refused = self.locked and self.mode == "zones" and button == 1
+        if refused and self.on_locked is not None:
+            self.on_locked()
+        if self.mode not in DRAW_MODES or button != 1 or refused:
             if self.zoom > 1.0:
                 self._panning = (x, y, list(self.pan))
                 self.set_cursor(Gdk.Cursor.new_from_name("grabbing"))
@@ -442,7 +464,7 @@ class MapView(Gtk.DrawingArea):
 
     def _draw_path(self, cr, m: dm.MapData, scale: float, ox: float, oy: float):
         """Tracé du nettoyage en cours : le chemin du centre du robot, trait fin rouge."""
-        if not m.path:
+        if not m.path or not self.show_path:
             return
         cr.set_line_cap(cairo.LINE_CAP_ROUND)
         cr.set_line_join(cairo.LINE_JOIN_ROUND)
@@ -701,6 +723,11 @@ class MapSection(Gtk.Box):
 
         self.view = MapView(self.toggle, self.add_zone)
         self.view.on_shape = self.add_shape
+        self.view.on_locked = self.tell_locked
+        self._told = -math.inf                         # dernier rappel « nettoyage en cours »
+        self._opened = False                     # carte déjà redemandée depuis l'ouverture d'Éole
+        self._loaded_at = -math.inf                    # dernière carte reçue par `refresh`
+        self._job = False                        # nettoyage en cours à la lecture d'avant
         overlay = Gtk.Overlay(child=self.view)
         zoom_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, halign=Gtk.Align.END,
                            valign=Gtk.Align.START, margin_top=8, margin_end=8)
@@ -751,6 +778,7 @@ class MapSection(Gtk.Box):
         clear = Gtk.Button(label=tr("Tout effacer"), css_classes=["flat"], valign=Gtk.Align.CENTER)
         clear.connect("clicked", lambda *_: self.clear_zones())
         self.zones_group.set_header_suffix(clear)
+        self.zones_clear = clear
         from .vacuum import mop_labels, suction_labels
         self.zone_suction = combo_row(tr("Aspiration"), suction_labels(), 1)
         self.zones_group.add(self.zone_suction)
@@ -949,6 +977,10 @@ class MapSection(Gtk.Box):
             self.edit_room = rid
             self._sync_edit()
             return
+        if self.locked():
+            self.tell_locked()
+            self._sync()                         # la case revient comme elle était
+            return
         on = (rid not in self.selected) if on is None else on
         if on:
             self.selected.add(rid)
@@ -972,8 +1004,33 @@ class MapSection(Gtk.Box):
             n = len(self.selected)
             label = (ntr("Nettoyer {n} pièce", "Nettoyer {n} pièces", n).format(n=n) if n
                      else tr("Nettoyer les pièces choisies"))
-        self.clean_button.set_sensitive(n > 0 and self.card.state.online is True)
+        locked = self.locked()
+        self.clean_button.set_sensitive(n > 0 and self.card.state.online is True and not locked)
         self.clean_button.set_label(label)
+        self.view.set_locked(locked)
+        for _row, check, _w in self.room_rows.values():
+            check.set_sensitive(not locked)
+        for w in (self.zones_clear, *(row.trash for row in self.zone_rows)):
+            w.set_sensitive(not locked)
+        self.rooms_group.set_description(self.locked_text() if locked else tr(
+            "Cochez les pièces à nettoyer, ou cliquez dessus sur la carte"))
+        self.zones_group.set_description(self.locked_text() if locked else tr(
+            "Tracez des rectangles sur la carte en glissant ({n} au plus)").format(n=dm.MAX_ZONES))
+
+    # ------------------------------------------------ pendant un nettoyage, on ne choisit pas d'autres pièces (Tof)
+    def locked(self) -> bool:
+        from ..backend import vacuum as vb
+        return self.card.state.online is True and vb.busy(self.card.spec, self.card.state.values)
+
+    @staticmethod
+    def locked_text() -> str:
+        return tr("Nettoyage en cours : « Pause » ou « Arrêter » d'abord")
+
+    def tell_locked(self):
+        from .common import toast
+        if time.monotonic() - self._told > 4:    # une notification à la fois, même en cliquant dix fois
+            self._told = time.monotonic()
+            toast(self, self.locked_text())
 
     # ------------------------------------------------ zones
     def set_mode(self, mode: str):
@@ -989,9 +1046,13 @@ class MapSection(Gtk.Box):
         self.clean_button.set_visible(mode in ("rooms", "zones") and self.map is not None)
         self._sync()
         self._sync_edit()
+        self._sync_path()
 
     def add_zone(self, rect: tuple):
         from .common import toast
+        if self.locked():                        # commencée avant que le nettoyage ne parte
+            self.tell_locked()
+            return
         if len(self.zones) >= dm.MAX_ZONES:
             toast(self, tr("{n} zones au plus").format(n=dm.MAX_ZONES))
             return
@@ -1020,6 +1081,7 @@ class MapSection(Gtk.Box):
                            tooltip_text=tr("Retirer cette zone"))
             b.connect("clicked", lambda b, i=i: self.remove_zone(i))
             row.add_suffix(b)
+            row.trash = b
             self.zones_group.add(row)
             self.zone_rows.append(row)
         self._sync()
@@ -1067,6 +1129,9 @@ class MapSection(Gtk.Box):
         return out
 
     def clean(self):
+        if self.locked():
+            self.tell_locked()
+            return
         if self.mode == "zones":
             zones = self.zone_list()
             if zones:
@@ -1167,9 +1232,38 @@ class MapSection(Gtk.Box):
 
     def _state_changed(self, status):
         """Suivi en direct de la carte (`_sync_live`) ; le nettoyage lancé d'ici a-t-il commencé ?"""
-        self._sync_live(status)
-        if status in self.card.spec["cleaning"]:
+        spec, values = self.card.spec, self.card.state.values
+        job = self.job()
+        if status in spec["cleaning"]:
             self.seen_cleaning = True
+            task = values.get("task")
+            if isinstance(task, int) and task not in spec.get("task_over", ()):
+                kind = "zones" if task in spec["task_zones"] else "rooms"
+            else:
+                kind = self.launched[0] if self.launched else "rooms" if not self._job else self.path_kind()
+            if kind != self.path_kind():         # le tracé d'avant n'est pas le sien
+                if self.map is not None:
+                    self.view.set_live(self.map.robot, [])
+                settings["path_kinds"] = {**settings["path_kinds"], self.card.config.id: kind}
+        self._job = job
+        self._sync_path()
+        self._sync_live(status)
+
+    # ------------------------------------------------ à qui est le tracé ? (Tof : celui des pièces n'a rien à faire en
+    # mode Zones une fois le nettoyage fini, et inversement)
+    def job(self) -> bool:
+        """Nettoyage pas fini, en pause compris."""
+        from ..backend import follow
+        spec, values = self.card.spec, self.card.state.values
+        left = follow.pending(spec, values)
+        return left if left is not None else values.get("status") in spec["cleaning"] | spec["paused"]
+
+    def path_kind(self) -> str:
+        """Dernier nettoyage : « rooms » (maison entière comprise) ou « zones »."""
+        return "zones" if settings["path_kinds"].get(self.card.config.id) == "zones" else "rooms"
+
+    def _sync_path(self):
+        self.view.set_show_path(self.job() or self.mode not in ("rooms", "zones") or self.mode == self.path_kind())
 
     def job_over(self, event: str):
         """Nettoyage lancé d'ici fini (`Follow.feed`) : ses pièces sont décochées toutes seules (demande de Tof).
@@ -1482,7 +1576,19 @@ class MapSection(Gtk.Box):
         if then_refresh:
             self.refresh()
 
-    def refresh(self):
+    AGAIN_S = 60
+
+    def opened(self, again: bool = False):
+        """Éole s'ouvre (ou sa fenêtre revient : `again`) et l'aspirateur répond : carte et réglages des pièces relus tout
+        seuls (demande de Tof), sans rien dire si ça ne marche pas. Une ligne de division en cours n'est pas perdue."""
+        if self._opened and not again or self.split_line is not None:
+            return
+        self._opened = True
+        if time.monotonic() - self._loaded_at > self.AGAIN_S and self.refresh_button.get_sensitive() \
+                and self._cloud() is not None:
+            self.refresh(quiet=True)
+
+    def refresh(self, quiet: bool = False):
         cloud = self.page.cloud or xc.XiaomiCloud.from_saved()
         if cloud is None:
             self.login()
@@ -1492,14 +1598,17 @@ class MapSection(Gtk.Box):
         port = int(os.environ.get("EOLE_MIIO_PORT") or 54321)
         self.spinner.set_spinning(True)
         self.refresh_button.set_sensitive(False)
-        run_bg(lambda: self.vm.fetch(cloud, c.ip, c.token, c.model, port=port), self._fetched)
+        run_bg(lambda: self.vm.fetch(cloud, c.ip, c.token, c.model, port=port, auto=quiet),
+               lambda res, err: self._fetched(res, err, quiet))
 
-    def _fetched(self, res, err):
+    def _fetched(self, res, err, quiet: bool = False):
         from .common import toast
         self.spinner.set_spinning(False)
         self.refresh_button.set_sensitive(True)
         if err is not None:
-            if isinstance(err, xc.CloudError) and err.code == "auth":
+            if quiet:                            # rien demandé : l'ancienne carte et sa date restent, « Actualiser » le dira
+                self._live_refused |= isinstance(err, xc.CloudError) and err.code == "auth"
+            elif isinstance(err, xc.CloudError) and err.code == "auth":
                 self.page.cloud = None
                 xc.XiaomiCloud.forget()
                 toast(self, tr("Session Xiaomi expirée : reconnectez-vous"))
@@ -1510,12 +1619,17 @@ class MapSection(Gtk.Box):
                 toast(self, tr("Carte illisible ({msg})").format(msg=str(err)))
             return
         self._live_refused = False
+        self._loaded_at = time.monotonic()
         m, path = res
         if not m.rooms and self.map is not None and self.map.rooms:
-            toast(self, tr("Carte reçue sans pièces : l'ancienne reste affichée"))
+            if not quiet:
+                toast(self, tr("Carte reçue sans pièces : l'ancienne reste affichée"))
             return
+        if quiet and (self.zones and self._zones_frame != (m.left, m.top, m.width, m.height) or self.split_line):
+            return                               # des zones tracées sur l'ancienne : on ne les efface pas de nous-mêmes
         self.set_map(m, path)
-        toast(self, tr("Carte à jour, sauvegardée"))
+        if not quiet:
+            toast(self, tr("Carte à jour, sauvegardée"))
 
     def logout(self):
         from .common import toast

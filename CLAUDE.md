@@ -62,10 +62,23 @@ de Tof) : Éole, le maître des vents, sur l'île flottante duquel abordent Ulys
   `ui/faults.py` : numéro (2.2) → texte ; numéros de dreame-vacuum (Tasshack), textes à nous.
   Même règle dans dreame-vacuum (`docked` : 3.2 = 1 ou 3), dont le robot se dit « Idle » aussi CHARGÉ SUR SA BASE.
   Pas d'aspirateur ici : À VALIDER CHEZ TOF. `~/.local/share/eole/journal.txt` note chaque changement d'état (sans
-  secret) : le demander quand Éole raconte mal. PISTES, lues seulement pour lui, sens chez Dreame : 4.7 « task » (0 fini,
-  6 à 18 en pause), 4.17 « resume » (batterie trop faible, il reprendra après recharge : aujourd'hui annoncé « terminé »),
-  4.30 « cancel » (annulé), 4.18 « faults ».
+  secret) : le demander quand Éole raconte mal. PISTES, lues seulement pour lui, sens chez Dreame : 4.17 « resume »
+  (batterie trop faible, il reprendra après recharge), 4.30 « cancel » (annulé), 4.18 « faults ».
   Testé : `test_follow`, `arrete_en_route` d'ui_smoke (échouent sur la 1.1.2) ; capture `--stuck[=PANNE] --map --live`.
+- COHÉRENCE (cinq points de Tof, 29/12/2026 ; `coherence` d'ui_smoke, `test_follow`). Ses mots : une pause et un arrêt, « subtil mais
+  important ». Tout repose sur la TÂCHE du robot (4.7, `follow.pending` ; None : il ne la dit pas), pas sur son seul état.
+  - Rentré ≠ fini : tâche en cours sur la base (serpillière à laver, recharge) → pas d'événement, « Le nettoyage n'est pas fini ».
+  - PAUSE = 2.2 (« Reprendre » continue) ; ARRÊTER = 4.2 stop-clean, la tâche est abandonnée (le « stop » de dreame-vacuum ; avant,
+    Éole ne savait PAS arrêter, et « Arrêter » du lavage mettait en pause). `vacuum.main_action` (Nettoyer / Pause / Reprendre),
+    `stop_action` (nettoyage, retour, lavage, séchage 2.9, vidage 2.2 ; l'infobulle dit lequel), aussi dans l'icône de la barre. Retour
+    mis en pause (`Follow.returning`) : « Reprendre » le fait rentrer. Arrêté d'ici (`Follow.halt` / `go`) : ni « terminé »,
+    ni « a besoin d'aide ». Mentor : « stop » reste une pause. 4.2 PAS ESSAYÉ sur un vrai X20+ : À VALIDER CHEZ TOF, surtout
+    pendant le retour et le lavage.
+  - Nettoyage en cours (`vacuum.busy`) : pièces et zones refusées, ET DIT (`MapSection.locked`, `tell_locked`) ; permis en pause,
+    et sur la base. VacuumRooms de Mentor refusé aussi (avant : il remplaçait le nettoyage en cours).
+  - Tracé : montré pendant le nettoyage, puis seulement dans son mode (`path_kind`, réglage `path_kinds`).
+  - Carte et réglages des pièces relus à l'ouverture et quand la fenêtre revient (`MapSection.opened`, 60 s au moins entre deux),
+    sans message ; UNE sauvegarde « .auto » par robot. Zones tracées, ligne de division, changements en attente : gardés.
 - DEUX COLONNES (demande de Tof, capture à l'appui) : fenêtre ≥ `window.WIDE_SP` (1000 sp, Adw.Breakpoint →
   `MainWindow._set_wide` → `VacuumPage.set_wide` → `VacuumCard.set_wide`) — état et commandes au-dessus (en-tête
   image À CÔTÉ du nom, les quatre boutons sur une ligne), puis `map_row` horizontal : la carte (`MapSection`) à gauche,
@@ -110,7 +123,7 @@ de Tof) : Éole, le maître des vents, sur l'île flottante duquel abordent Ulys
   actions nettoyer 2.1 (reprend aussi), pause 2.2 (stop-sweeping = PAUSE, vu chez Tof), base 3.1, localiser 7.1, vider 2.4, laver 2.6, sécher 2.8).
   Station (demande de Tof) : le bouton « Lancer » devient « Arrêter » pendant l'action (`X20["station"]`,
   `station_button` / `station_action`, d'après le statut) — séchage (8) → stop-dry 2.9, seul arrêt propre de la
-  spécification ; lavage (9 / 10) et vidage (22) → stop-sweeping 2.2 (lavage : pause, statut 21 « WashingMopPause »,
+  spécification ; lavage (9 / 10, bouton « Pause ») et vidage (22) → stop-sweeping 2.2 (lavage : statut 21 « WashingMopPause »,
   bouton « Reprendre » = laver 2.6). Séchage VALIDÉ chez Tof ;
   lavage / vidage pas encore essayés (Xiaomi Home a un bouton « Arrêter le lavage de la serpillière »).
   Fichier `xiaomi.json` privé (0600, token = SECRET ; « Retirer » dans les Préférences), `VacuumLink` (fil : relecture 5 s en

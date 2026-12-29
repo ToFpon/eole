@@ -22,11 +22,14 @@ X20 = {
         "clean_time": (4, 2), "mop_mode": (4, 5), "waterbox": (4, 6), "child_lock": (4, 27),
         "brush_main": (9, 2), "brush_side": (10, 2), "filter": (11, 1), "mop": (18, 1),
         "volume": (7, 1), "total_time": (12, 2), "total_count": (12, 3),
+        "task": (4, 7),                   # tâche en cours (`task_over`…, plus bas)
         # seulement notés au journal (backend/follow.py)
-        "detail": (4, 1), "task": (4, 7), "resume": (4, 17), "faults": (4, 18), "cancel": (4, 30),
+        "detail": (4, 1), "resume": (4, 17), "faults": (4, 18), "cancel": (4, 30),
     },
     "actions": {
-        "start": (2, 1), "stop": (2, 2), "dock": (3, 1), "locate": (7, 1),
+        # « stop » n'est qu'une PAUSE malgré son nom (stop-sweeping, vu chez Tof) ; « end » (stop-clean) abandonne la
+        # tâche : c'est le « stop » de dreame-vacuum, dont 2.2 est le « pause »
+        "start": (2, 1), "stop": (2, 2), "end": (4, 2), "dock": (3, 1), "locate": (7, 1),
         "empty_dust": (2, 4), "wash_mop": (2, 6), "dry": (2, 8), "stop_dry": (2, 9),
     },
     "suction": [0, 1, 2, 3],          # Silencieux, Standard, Fort, Maximum
@@ -35,10 +38,13 @@ X20 = {
     "cleaning": {1, 7, 12},                              # aspire, lave le sol, les deux
     "docked": {6, 8, 13},                                # rentré : en charge, séchage de la serpillière, chargé
     "idle": {2}, "paused": {3}, "error": {4},            # arrêté, sur sa base ou n'importe où ailleurs
+    # tâche (4.7, valeurs de dreame-vacuum) : 0 finie, 11 retour en pause sans nettoyage ; toute autre valeur, un
+    # nettoyage reste à finir — même sur la base, à laver sa serpillière ou à se recharger
+    "task_over": {0, 11}, "task_docking": {11, 16, 17, 18}, "task_zones": {2, 7, 14, 18},
     "on_base": {1, 3}, "off_base": {2, 5},               # charge (3.2) : 1 en charge, 2 non, 5 y retourne ; 3 chargé
     # Station : (action, état(s) où elle tourne, action qui l'arrête, état(s) en pause, action qui reprend).
-    # La spécification n'a un « arrêt » propre que pour le séchage (2.9) ; lavage et vidage s'arrêtent par
-    # stop-sweeping (2.2), qui met le lavage en pause (état 21 « WashingMopPause »).
+    # Séchage : arrêt propre (2.9). Vidage : stop-sweeping (2.2). Lavage : 2.2 le met en PAUSE (état 21
+    # « WashingMopPause ») ; l'arrêter pour de bon : le bouton « Arrêter » du haut (`vacuum.stop_action`).
     "station": {
         "empty_dust": ({22}, "stop", set(), None),
         "wash_mop": ({9, 10}, "stop", {21}, "wash_mop"),

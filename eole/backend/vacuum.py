@@ -31,6 +31,47 @@ def station_button(spec: dict, name: str, status) -> str:
     return "start"
 
 
+def _paused_return(spec: dict, values: dict, returning: bool) -> bool:
+    return values.get("status") in spec["paused"] and (returning or values.get("task") in spec.get("task_docking", ()))
+
+
+def main_action(spec: dict, values: dict, returning: bool = False) -> tuple[str, str]:
+    """Bouton principal : (« start », « pause » ou « resume », action à envoyer). `returning` : en pause sur le chemin de
+    sa base (`Follow.returning`) — « Reprendre » le fait rentrer, pas nettoyer."""
+    status, left = values.get("status"), follow.pending(spec, values)
+    if status in spec["station"]["wash_mop"][2]:
+        return "resume", "wash_mop"
+    if status in spec["working"] and (left or status not in spec["station"]["empty_dust"][0]):
+        return "pause", "stop"
+    if _paused_return(spec, values, returning):
+        return "resume", "dock"
+    return ("resume" if left or status in spec["paused"] else "start"), "start"
+
+
+def stop_action(spec: dict, values: dict, returning: bool = False) -> Optional[tuple[str, str]]:
+    """Ce qu'« Arrêter » abandonne : (« clean », « return », « wash », « dry » ou « empty », action) ; None : rien."""
+    status, station, end = values.get("status"), spec["station"], "end" if "end" in spec["actions"] else "stop"
+    if status in station["dry"][0]:
+        return "dry", station["dry"][1]
+    if follow.pending(spec, values):
+        return "clean", end                      # même pendant qu'il lave sa serpillière : tout le nettoyage
+    if status in station["empty_dust"][0]:
+        return "empty", station["empty_dust"][1]
+    if status in station["wash_mop"][0] | station["wash_mop"][2]:
+        return "wash", end
+    if status == 5 or _paused_return(spec, values, returning):
+        return "return", end
+    return ("clean", end) if status in spec["working"] | spec["paused"] else None
+
+
+def busy(spec: dict, values: dict) -> bool:
+    """Nettoyage en cours, ni en pause ni arrêté : on ne choisit pas d'autres pièces."""
+    status = values.get("status")
+    if status in spec["station"]["wash_mop"][2]:
+        return False
+    return status in spec["cleaning"] | {11, 23} or status in spec["working"] and bool(follow.pending(spec, values))
+
+
 def station_action(spec: dict, name: str, mode: str) -> str:
     running, stop, paused, resume = spec["station"][name]
     return {"stop": stop, "resume": resume or name}.get(mode, name)

@@ -107,7 +107,8 @@ class Control:
             return False, tr("Action inconnue : « {0} »").format(action)
         if card.state.online is False:
             return False, tr("« {0} » est injoignable").format(card.config.name)
-        card.page.command(card, "action", action)
+        mode, resume = card.main_action()
+        card.page.command(card, "action", resume if action == "start" and mode == "resume" else action)
         return True, {"start": tr("« {0} » : nettoyage lancé"), "stop": tr("« {0} » : en pause"),
                       "dock": tr("« {0} » : retour à la base"), "locate": tr("« {0} » : où es-tu ?")
                       }[action].format(card.config.name)
@@ -123,6 +124,8 @@ class Control:
         m = ms.map if ms is not None else None
         if m is None or not m.rooms:
             return False, tr("Pas encore de carte : ouvrez Éole et actualisez la carte")
+        if ms.locked():
+            return False, tr("« {0} » nettoie déjà : mettez-le en pause ou arrêtez-le d'abord").format(card.config.name)
         ids, unknown = [], []
         items = [(rid, room_label(r)) for rid, r in m.rooms.items()]
         for want in rooms:

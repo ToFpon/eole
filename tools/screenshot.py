@@ -28,7 +28,7 @@ if "empty" not in opts:                  # faux X20+ (vrai protocole miIO), faux
     from fake_miio import TOKEN, FakeVacuum
     from eole.backend import vacuum as _vb
     _fake_vac = FakeVacuum()
-    _fake_vac.at(1)
+    _fake_vac.at(6 if "rooms" in opts or "zones" in opts else 1)     # pièces et zones : fermées pendant un nettoyage
     os.environ["EOLE_MIIO_PORT"] = str(_fake_vac.port)
     _vb.save_configs([_vb.VacuumConfig("Xiaomi X20+", "127.0.0.1", TOKEN, "xiaomi.vacuum.c102gl")])
     if "map" in opts:                    # carte de démonstration (faux appartement) déjà sauvegardée

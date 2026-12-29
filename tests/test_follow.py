@@ -94,6 +94,66 @@ class FollowTest(unittest.TestCase):
         self.assertEqual(self.tell((1, 12, OUT), (5, 4, OUT), (6, 4, OUT, 18), (7, 4, OUT)), ["help", "help"])
         self.assertEqual(self.f.trouble, follow.Trouble(18, T0 + 300))         # le numéro arrive après
 
+    def feed(self, *steps) -> list:
+        """[(état, charge, tâche)] lus toutes les 20 s, ou « halt » / « go » : demandé d'ici."""
+        self.f, said, now, values = follow.Follow(X20), [], T0, {}
+        for step in steps:
+            if step == "halt":
+                self.f.halt(values)
+            elif step == "go":
+                self.f.go()
+            else:
+                now += 20
+                values = dict(zip(("status", "charging", "task"), step), battery=54)
+                said.append(self.f.feed(values, now))
+        return [s for s in said if s]
+
+    def test_back_for_a_wash_is_not_the_end(self):
+        """Tof, 29/12/2026 : rentré laver sa serpillière au milieu du nettoyage, Éole annonçait « Nettoyage terminé »."""
+        wash = [(12, OUT, 3), (10, OUT, 3), (6, BASE, 3), (9, BASE, 3), (6, BASE, 3)]
+        end = [(5, GOING, 0), (6, BASE, 0), (9, BASE, 0), (8, BASE, 0), (6, BASE, 0)]
+        self.assertEqual(self.feed(*wash), [])
+        self.assertEqual(self.feed(*wash, (12, OUT, 3), *wash, (12, OUT, 3), *end), ["done"])
+        self.assertEqual(self.feed(*wash, *end), ["done"])                       # le lavage était le dernier
+        self.assertEqual(self.feed((1, OUT, 1), (5, GOING, 6), (6, BASE, 6), (6, BASE, 6), (1, OUT, 1), *end), ["done"])  # recharge
+        self.assertEqual(self.feed((1, OUT, 1), (3, OUT, 6), (3, BASE, 6), (2, BASE, 6)), [])
+
+    def test_stopped_from_here(self):
+        """« Arrêter » ou « Retour à la base » : ni « terminé », ni « a besoin d'aide »."""
+        rest = [(2, OUT, 0)] * 9
+        self.assertEqual(self.feed((1, OUT, 1), "halt", (1, OUT, 1), *rest), [])
+        self.assertFalse(self.f.away or self.f.trouble)
+        self.assertEqual(self.feed((1, OUT, 1), "halt", *rest, (5, GOING, 0), (6, BASE, 0)), ["back"])
+        self.assertEqual(self.feed((1, OUT, 1), "halt", (5, GOING, 0), (6, BASE, 0)), ["back"])
+        self.assertEqual(self.feed((1, OUT, 1), (5, GOING, 0), "halt", *rest, (5, GOING, 0), (6, BASE, 0)), ["done"])  # avait fini
+        self.assertEqual(self.feed((1, OUT, 1), "halt", "go", (1, OUT, 3), (6, BASE, 0)), ["done"])      # relancé aussitôt
+        self.assertEqual(self.feed((1, OUT, 1), "halt", (2, OUT, 0), (1, OUT, 1), (6, BASE, 0)), ["done"])   # relancé du robot
+        self.assertEqual(self.feed((1, OUT, 1), *rest), ["away"])                # arrêté tout seul : à dire
+
+    def test_pause_or_stop(self):
+        def says(status, task=0, returning=False):
+            values = {"status": status, "task": task}
+            stop = vacuum.stop_action(X20, values, returning)
+            return (*vacuum.main_action(X20, values, returning), *(stop or ("", "")), vacuum.busy(X20, values))
+        for state, expected in {
+                (1, 1): ("pause", "stop", "clean", "end", True), (12, 3): ("pause", "stop", "clean", "end", True),
+                (9, 3): ("pause", "stop", "clean", "end", True), (22, 3): ("pause", "stop", "clean", "end", True),
+                (3, 8): ("resume", "start", "clean", "end", False), (6, 8): ("resume", "start", "clean", "end", False),
+                (21, 13): ("resume", "wash_mop", "clean", "end", False), (2, 6): ("resume", "start", "clean", "end", False),
+                (4, 6): ("resume", "start", "clean", "end", False),
+                (5, 0): ("pause", "stop", "return", "end", False), (3, 11): ("resume", "dock", "return", "end", False),
+                (3, 0, True): ("resume", "dock", "return", "end", False),
+                (9, 0): ("pause", "stop", "wash", "end", False), (21, 0): ("resume", "wash_mop", "wash", "end", False),
+                (8, 0): ("start", "start", "dry", "stop_dry", False), (22, 0): ("start", "start", "empty", "stop", False),
+                (6, 0): ("start", "start", "", "", False), (2, 0): ("start", "start", "", "", False),
+                (1, None): ("pause", "stop", "clean", "end", True), (3, None): ("resume", "start", "clean", "end", False),
+                (9, None): ("pause", "stop", "wash", "end", False)}.items():
+            self.assertEqual(says(*state), expected, state)
+        self.feed((1, OUT, 1), (5, GOING, 0), (3, OUT, 0), (3, OUT, 0))
+        self.assertTrue(self.f.returning)
+        self.feed((1, OUT, 1), (3, OUT, 6))
+        self.assertFalse(self.f.returning)
+
     def test_journal(self):
         with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, XDG_DATA_HOME=d):
             before, state = vacuum.VacuumState(), vacuum.VacuumState({"status": 4, "fault": 18, "battery": 54}, True)

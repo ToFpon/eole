@@ -15,15 +15,24 @@ from . import dreame_map, miio, store
 from . import xiaomi_cloud as xc
 
 
+AUTO = ".auto"
+
+
 def maps_dir() -> str:
     return os.path.join(store.data_dir(), "maps")
 
 
-def save_backup(model: str, object_name: str, key: Optional[str], text: str, ip: str = "") -> str:
+def save_backup(model: str, object_name: str, key: Optional[str], text: str, ip: str = "",
+                auto: bool = False) -> str:
+    """`auto` : reprise toute seule à l'ouverture d'Éole ; la précédente de ce robot laisse sa place."""
     stamp = time.strftime("%Y%m%d-%H%M%S")
-    path = os.path.join(maps_dir(), f"carte-{stamp}.json")
+    path = os.path.join(maps_dir(), f"carte-{stamp}{AUTO if auto else ''}.json")
+    old = [p for p in backups() if auto and p.endswith(AUTO + ".json") and (store.read_json(p) or {}).get("ip") == ip]
     data = {"model": model, "object": object_name, "key": key, "data": text, "saved": stamp, "ip": ip}
     store.write_private(path, json.dumps(data).encode())
+    for p in old:
+        if p != path:
+            os.unlink(p)
     return path
 
 
@@ -65,7 +74,7 @@ def ask_upload(ip: str, token: str, port: int = miio.PORT):
 
 
 def fetch(cloud: xc.XiaomiCloud, ip: str, token: str, model: str, wait: float = 4.0,
-          port: int = miio.PORT, save: bool = True) -> tuple[dreame_map.MapData, str]:
+          port: int = miio.PORT, save: bool = True, auto: bool = False) -> tuple[dreame_map.MapData, str]:
     """Carte à jour : demandée à l'aspirateur, téléchargée, SAUVEGARDÉE (sauf `save` faux : suivi en direct
     pendant un nettoyage, une carte toutes les quelques secondes), décodée → (carte, fichier)."""
     dev = cloud.find_device(ip, model, token)
@@ -88,5 +97,5 @@ def fetch(cloud: xc.XiaomiCloud, ip: str, token: str, model: str, wait: float = 
     if not url:
         raise xc.CloudError("api", "no map url")
     text = cloud.download(url).decode("utf-8", "replace")
-    path = save_backup(model, name, key, text, ip) if save else ""
+    path = save_backup(model, name, key, text, ip, auto) if save else ""
     return dreame_map.decode(text, key, model), path

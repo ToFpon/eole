@@ -34,6 +34,7 @@ from gi.repository import Gio, GLib  # noqa: E402
 from eole import features  # noqa: E402
 from eole.app import EoleApp  # noqa: E402
 from eole.i18n import tr  # noqa: E402
+from eole.settings import settings  # noqa: E402
 from eole.ui import notify  # noqa: E402
 
 errors: list = []
@@ -129,7 +130,7 @@ def aspirateur(win):
         check(st["dry"].get_label() == tr("Lancer"), "station : séchage arrêté (stop-dry)")
         st["wash_mop"].emit("clicked")
         yield Wait(6, until=lambda: card.state.values.get("status") == 9)
-        check(st["wash_mop"].get_label() == tr("Arrêter"), "station : lavage lancé, « Arrêter »")
+        check(st["wash_mop"].get_label() == tr("Pause"), "station : lavage lancé, « Pause » (il se reprend)")
         st["wash_mop"].emit("clicked")
         yield Wait(6, until=lambda: card.state.values.get("status") == 21)
         check(st["wash_mop"].get_label() == tr("Reprendre"), "station : lavage en pause, « Reprendre »")
@@ -174,7 +175,7 @@ def aspirateur(win):
             def save_session(self):
                 pass
 
-        def fake_fetch(cloud, ip, token, model, wait=0, port=0):
+        def fake_fetch(cloud, ip, token, model, wait=0, port=0, **_k):
             text, key = dmap.split_key(make_map(rism=True))
             path = vacuum_maps.save_backup(model, "obj", key, text)
             return dmap.decode(text, key, model), path
@@ -204,7 +205,7 @@ def aspirateur(win):
         fake.silent = False
         win.vacuum_page.links[card.config.id].refresh()
         yield Wait(8, until=lambda: card.state.online is True)
-        fake.props[(2, 1)] = 6                       # sur sa base avant le lancement
+        fake.at(6)                       # sur sa base avant le lancement
         win.vacuum_page.links[card.config.id].refresh()
         yield Wait(6, until=lambda: card.state.values.get("status") == 6)
         sec.toggle(1)
@@ -220,7 +221,7 @@ def aspirateur(win):
         yield Wait(6, until=lambda: card.state.values.get("status") == 1)
         check(sec.selected == {1, 2} and card.state.values.get("status") == 1,
               "pièces restées cochées pendant le nettoyage")
-        fake.props[(2, 1)] = 6                       # revenu à la base, en charge
+        fake.at(6)                       # revenu à la base, en charge
         link.refresh()
         yield Wait(6, until=lambda: not sec.selected)
         check(not sec.selected and not sec.clean_button.get_sensitive(), "nettoyage fini : pièces décochées toutes seules")
@@ -228,7 +229,7 @@ def aspirateur(win):
         # sauvegarde, zoom et sélection gardés ; arrêté au retour sur la base
         live_calls = []
 
-        def live_fetch(cloud, ip, token, model, wait=0, port=0, save=True):
+        def live_fetch(cloud, ip, token, model, wait=0, port=0, save=True, **_k):
             live_calls.append(save)
             n = len(live_calls)
             text, key = dmap.split_key(make_map(rism=True, tr=f"S0,0L{50 * n},0L0,50W100,100L50,0",
@@ -240,7 +241,7 @@ def aspirateur(win):
         sec.LIVE_SECONDS = 1
         try:
             sec.view.zoom = 1.5
-            fake.props[(2, 1)] = 1                   # repart nettoyer
+            fake.at(1)                   # repart nettoyer
             link.refresh()
             yield Wait(8, until=lambda: len(live_calls) >= 2 and sec.view.map.path)
             m = sec.view.map
@@ -250,7 +251,7 @@ def aspirateur(win):
             check(sec.view.zoom == 1.5 and sec._live_id, "suivi : zoom gardé, minuteur actif")
             check(not any(live_calls) and len(vacuum_maps.backups()) == backups_before,
                   "suivi : aucune sauvegarde de carte")
-            fake.props[(2, 1)] = 6                   # revenu sur sa base
+            fake.at(6)                   # revenu sur sa base
             link.refresh()
             yield Wait(8, until=lambda: not sec._live_id)
             n = len(live_calls)
@@ -315,7 +316,7 @@ def aspirateur(win):
               f"débit d'eau des zones montré, d'après le réglage général ({mop}, {sec.zone_water.get_selected()})")
         sec.zone_water.set_selected(2)                       # Élevé
         fake.rooms = None
-        fake.props[(2, 1)] = 6
+        fake.at(6)
         link.refresh()
         yield Wait(6, until=lambda: card.state.values.get("status") == 6)
         sec.clean_button.emit("clicked")
@@ -326,7 +327,7 @@ def aspirateur(win):
               f"nettoyage de zone envoyé en local ({areas})")
         check(areas and areas[0][6] == 4, f"débit « Élevé » envoyé pour la zone (eau 4 : {areas})")
         yield Wait(6, until=lambda: card.state.values.get("status") == 1)
-        fake.props[(2, 1)] = 6
+        fake.at(6)
         link.refresh()
         yield Wait(6, until=lambda: not sec.zones)
         check(not sec.zones, "nettoyage fini : zones effacées toutes seules")
@@ -338,7 +339,7 @@ def aspirateur(win):
         sel = json.loads(fake.rooms[1]["value"])["selects"] if fake.rooms else None
         check(ok and sel and [x[0] for x in sel] == [1], f"Mentor : « séjour » nettoyé par son nom ({msg}, {sel})")
         check(app.control.vacuum_rooms("", ["Garage"])[0] is False, "Mentor : pièce inconnue refusée")
-        fake.props[(2, 1)] = 6
+        fake.at(6)
         link.refresh()
         yield Wait(6, until=lambda: not sec.selected)
         # volume de la voix (7.1) : curseur lu, puis envoyé 400 ms après le dernier mouvement
@@ -639,6 +640,142 @@ def arrete_en_route(win):
 
 
 @step
+def coherence(win):
+    """Les cinq points de Tof (29/12/2026) : lavage en route, carte relue à l'ouverture, pause ou arrêt, pièces et zones
+    fermées pendant un nettoyage, tracé dans son mode."""
+    from test_dreame_map import make_map
+    from eole.backend import dreame_map as dmap, vacuum_maps
+    fake, page = FAKE[0], win.vacuum_page
+    card = next(iter(page.cards.values()))
+    sec, link = card.map_section, page.links[card.config.id]
+    calls, asked = [], []
+
+    def to(status, **more):
+        seen = card.state.seen
+        fake.at(status, **more)
+        link.refresh()
+        return Wait(8, until=lambda: card.state.seen > seen and card.state.values.get("status") == status)
+
+    def click(name, status):
+        card.buttons[name].emit("clicked")
+        return Wait(8, until=lambda: card.state.values.get("status") == status)
+
+    def fetch(*_a, save=True, auto=False, **_k):
+        calls.append((save, auto))
+        text, key = dmap.split_key(make_map(rism=True, tr="S0,0L50,0", robot=(50, 0, 0)))
+        path = vacuum_maps.save_backup(card.config.model, "obj", key, text, card.config.ip, auto) if save else ""
+        return dmap.decode(text, key, card.config.model), path
+
+    def main() -> str:
+        return card.buttons["start"].text.get_label()
+    old = win.is_active, vacuum_maps.fetch, page.cloud
+    refresh, answer = sec.__dict__.pop("refresh", None), fake._answer
+    fake._answer = lambda method, params: (asked.append((params["siid"], params["aiid"])) if method == "action" else None,
+                                           answer(method, params))[1]
+    win.is_active, vacuum_maps.fetch, page.cloud = (lambda: False), fetch, object()
+    try:
+        yield to(6)
+        # carte relue toute seule, une seule sauvegarde gardée
+        sec._opened, sec._loaded_at = False, float("-inf")
+        n = len(vacuum_maps.backups())
+        yield to(6)
+        yield Wait(6, until=lambda: (True, True) in calls and sec.refresh_button.get_sensitive())
+        check(calls == [(True, True)] and sec.map_path.endswith(".auto.json"), f"ouverture : carte relue toute seule ({calls})")
+        yield to(6)
+        sec.opened(again=True)
+        check(len(calls) == 1, "… une fois, pas à chaque lecture ni en rouvrant la fenêtre aussitôt")
+        sec._loaded_at = float("-inf")
+        time.sleep(1.1)                          # le nom des sauvegardes est à la seconde
+        page.shown_again()
+        yield Wait(6, until=lambda: len(calls) == 2 and sec.refresh_button.get_sensitive())
+        check(len(calls) == 2 and len(vacuum_maps.backups()) == n + 1, "fenêtre rouverte : relue, sauvegarde remplacée, pas empilée")
+        # pièces : lancement, puis plus rien à choisir
+        sec.rooms_mode.set_active(True)
+        for rid in {1, 2} ^ sec.selected:
+            sec.toggle(rid)
+        sec.toggle(2)
+        check(main() == tr("Nettoyer") and not card.buttons["stop"].get_sensitive(), "au repos : Nettoyer, rien à arrêter")
+        sec.clean()
+        yield Wait(8, until=lambda: card.state.values.get("status") == 1)
+        check(main() == tr("Pause") and card.buttons["stop"].get_tooltip_text() == tr("Arrêter le nettoyage"),
+              "nettoyage : Pause et Arrêter")
+        sec.toggle(2)
+        rows = [r[1].get_sensitive() for r in sec.room_rows.values()]
+        check(sec.selected == {1} and not any(rows) and not sec.clean_button.get_sensitive()
+              and sec.rooms_group.get_description() == sec.locked_text() and sec._told > 0, "pièce cliquée pendant le nettoyage : refusé, et dit")
+        check(not app.control.vacuum_rooms("", ["sejour"])[0], "… à Mentor aussi")
+        check(sec.view.show_path, "tracé montré pendant le nettoyage")
+        sec.zones_mode.set_active(True)
+        sec.view._drag_begin(None, 10, 10)
+        check(sec.view._drag is None and sec.view.show_path, "zone : pas de rectangle pendant un nettoyage ; tracé en direct gardé")
+        sec.add_zone((0, 0, 3, 3))
+        check(not sec.zones, "… ni par un rectangle commencé juste avant")
+        sec.rooms_mode.set_active(True)
+        # il rentre laver sa serpillière, puis repart
+        notes.clear()
+        for status in (10, 6, 9, 6):
+            yield to(status, task=3)
+        check(not notes and sec.selected == {1} and tr("Le nettoyage n'est pas fini") in card.sub.get_label(),
+              f"rentré laver sa serpillière : pas de « Nettoyage terminé » ({notes}, {card.sub.get_label()!r})")
+        check(main() == tr("Reprendre"), "… sur sa base, nettoyage à finir : Reprendre")
+        yield to(1, task=3)
+        # pause, reprise, arrêt
+        yield click("start", 3)
+        check(main() == tr("Reprendre") and asked[-1] == (2, 2) and tr("« Reprendre » continue ce nettoyage, « Arrêter » "
+              "l'abandonne") in card.sub.get_label() and sec.room_rows[2][1].get_sensitive(), "pause : Reprendre, et l'on peut choisir")
+        yield click("start", 1)
+        check(asked[-1] == (2, 1), "repris")
+        yield click("stop", 2)
+        check(asked[-1] == (4, 2) and main() == tr("Nettoyer") and not card.buttons["stop"].get_sensitive()
+              and card.status.get_label() == tr("En attente hors de sa base"), f"arrêté pour de bon ({asked[-1]})")
+        card.follow.AWAY_S = 0
+        yield to(2)
+        yield to(2)
+        check(card.follow.trouble is None and not card.follow.away, "arrêté d'ici : pas de « a besoin d'aide »")
+        del card.follow.AWAY_S
+        yield click("dock", 5)
+        check(main() == tr("Pause") and card.buttons["stop"].get_tooltip_text() == tr("Arrêter le retour à la base"), "retour à la base : Pause, Arrêter")
+        yield click("start", 3)
+        yield click("start", 5)
+        check(asked[-1] == (3, 1), "retour en pause, repris : il rentre, il ne nettoie pas")
+        yield to(6)
+        check([n[2] for n in notes] == [tr("Le nettoyage avait été interrompu.")] and sec.selected == {1},
+              f"rentré : interrompu, pas « terminé » ; pièces gardées ({notes})")
+        card.station["dry"].emit("clicked")
+        yield Wait(8, until=lambda: card.state.values.get("status") == 8)
+        items = dict(app.tray_items())
+        check(items[app.TRAY_STOP]["label"].unpack() == tr("Arrêter le séchage de la serpillière"), "icône de la barre : arrêter le séchage")
+        app.tray_activate(app.TRAY_STOP)
+        yield Wait(8, until=lambda: card.state.values.get("status") == 6)
+        check(asked[-1] == (2, 9), "séchage arrêté par son propre arrêt")
+        # le tracé reste dans son mode
+        sec.clean()
+        yield Wait(8, until=lambda: card.state.values.get("status") == 1 and sec.view.map.path)
+        yield to(6)
+        yield Wait(4, until=lambda: not sec._live_busy)
+        seen = {}
+        for name, button in (("rooms", sec.rooms_mode), ("zones", sec.zones_mode), ("restrict", sec.restrict_mode)):
+            button.set_active(True)
+            seen[name] = sec.view.show_path
+        check(seen == {"rooms": True, "zones": False, "restrict": True}, f"pièces nettoyées : pas de tracé en mode Zones ({seen})")
+        sec.zones_mode.set_active(True)
+        sec.add_zone((0, 0, 3, 3))
+        sec.clean()
+        yield Wait(8, until=lambda: card.state.values.get("status") == 1)
+        yield to(6)
+        shown = sec.view.show_path
+        sec.rooms_mode.set_active(True)
+        check(shown and not sec.view.show_path and settings["path_kinds"] == {card.config.id: "zones"},
+              "zones nettoyées : pas de tracé en mode Pièces, retenu pour la prochaine ouverture")
+    finally:
+        win.is_active, vacuum_maps.fetch, page.cloud = old
+        del fake._answer
+        if refresh is not None:
+            sec.refresh = refresh
+    yield Wait(0.1)
+
+
+@step
 def commandes_mentor(win):
     """Les méthodes D-Bus que Mentor appelait chez Euryclée, maintenant chez Éole (mêmes noms, mêmes réponses)."""
     d = app.control.describe()
@@ -676,7 +813,7 @@ def arriere_plan(win):
         yield Wait(0.3)
         check(app.window is win and not win.get_visible() and win.vacuum_page is not None,
               "fermer = cacher : fenêtre gardée, lien avec l'aspirateur ouvert")
-        FAKE[0].props[(2, 1)] = 6
+        FAKE[0].at(6)
         app.tray_activate(app.TRAY_DOCK)
         yield Wait(6, until=lambda: FAKE[0].props[(2, 1)] == 5)
         check(FAKE[0].props[(2, 1)] == 5, "icône : « Retour à la base » fenêtre cachée")
@@ -709,7 +846,7 @@ def chasse_decembre(win):
     link = page.links[card.config.id]
     sec.refresh = lambda: None
     fake.silent = False
-    fake.props[(2, 1)] = 6
+    fake.at(6)
     link.refresh()
     yield Wait(9, until=lambda: card.state.online is True and card.state.values.get("status") == 6)
     # liste « Fusionner avec » : le choix ne revient plus à la première pièce à chaque relecture
@@ -728,7 +865,7 @@ def chasse_decembre(win):
     app.control.vacuum_rooms("", ["Bureau"])
     check(sec.rooms_mode.get_active() and sec.mode == "rooms", "Mentor : l'écran passe vraiment en mode Pièces")
     yield Wait(6, until=lambda: card.state.values.get("status") == 1)
-    fake.props[(2, 1)] = 6
+    fake.at(6)
     link.refresh()
     yield Wait(6, until=lambda: card.state.values.get("status") == 6)
     good, card.state = card.state, type(card.state)({}, False)
@@ -781,7 +918,7 @@ def chasse_decembre(win):
             raise xc.CloudError("auth", "expired")
         vacuum_maps.fetch = refused
         sec.LIVE_SECONDS = 1
-        fake.props[(2, 1)] = 1
+        fake.at(1)
         link.refresh()
         yield Wait(6, until=lambda: calls)
         yield Wait(2.5)

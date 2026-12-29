@@ -1366,3 +1366,48 @@ msgstr "The cleaning had been interrupted."
 #: eole/ui/window.py:72
 msgid "Aspirateur repris d'Euryclée"
 msgstr "Vacuum taken over from Euryclée"
+
+msgid "« {0} » nettoie déjà : mettez-le en pause ou arrêtez-le d'abord"
+msgstr "“{0}” is already cleaning: pause or stop it first"
+
+msgid "Arrêter le nettoyage"
+msgstr "Stop cleaning"
+
+msgid "Arrêter le retour à la base"
+msgstr "Stop returning to the dock"
+
+msgid "Arrêter le lavage de la serpillière"
+msgstr "Stop washing the mop"
+
+msgid "Arrêter le séchage de la serpillière"
+msgstr "Stop drying the mop"
+
+msgid "Arrêter le vidage du bac"
+msgstr "Stop emptying the dust bin"
+
+msgid "Nettoyage arrêté"
+msgstr "Cleaning stopped"
+
+msgid "Retour à la base arrêté"
+msgstr "Return to the dock stopped"
+
+msgid "Lavage de la serpillière arrêté"
+msgstr "Mop washing stopped"
+
+msgid "Séchage de la serpillière arrêté"
+msgstr "Mop drying stopped"
+
+msgid "Vidage du bac arrêté"
+msgstr "Emptying stopped"
+
+msgid "Rien à arrêter"
+msgstr "Nothing to stop"
+
+msgid "« Reprendre » continue ce nettoyage, « Arrêter » l'abandonne"
+msgstr "“Resume” continues this cleaning, “Stop” gives it up"
+
+msgid "Le nettoyage n'est pas fini"
+msgstr "Cleaning is not finished yet"
+
+msgid "Nettoyage en cours : « Pause » ou « Arrêter » d'abord"
+msgstr "Cleaning in progress: “Pause” or “Stop” first"

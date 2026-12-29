@@ -18,6 +18,7 @@ DEFAULTS: dict[str, Any] = {
     "window_height": 860,
     "window_maximized": False,
     "imported_euryclee": False,     # reprise des aspirateurs d'Euryclée déjà tentée (une seule fois)
+    "path_kinds": {},               # dernier nettoyage de chaque aspirateur : « rooms » ou « zones » (son tracé)
     "features": {},                 # fonctionnalités activées / désactivées (voir features.py)
 }
 

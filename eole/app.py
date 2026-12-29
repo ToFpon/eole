@@ -93,8 +93,12 @@ class EoleApp(Adw.Application):
         return self.window
 
     def show_window(self):
-        self.ensure_window().present()
+        win = self.ensure_window()
+        again = self._held                       # était en arrière-plan
+        win.present()
         self._release()
+        if again and win.vacuum_page is not None:
+            win.vacuum_page.shown_again()
 
     def window_closing(self) -> bool:
         """Fenêtre fermée : True = cachée, Éole reste en arrière-plan (s'il y a une barre pour l'icône)."""
@@ -137,7 +141,7 @@ class EoleApp(Adw.Application):
         Adw.Application.do_shutdown(self)
 
     # ------------------------------------------------ icône de la barre
-    TRAY_STATE, TRAY_START, TRAY_DOCK, TRAY_SHOW, TRAY_QUIT = 1, 2, 3, 4, 5
+    TRAY_STATE, TRAY_START, TRAY_DOCK, TRAY_SHOW, TRAY_QUIT, TRAY_STOP = 1, 2, 3, 4, 5, 6
 
     def _on_setting(self, key, _value):
         if key == "features":
@@ -177,9 +181,12 @@ class EoleApp(Adw.Application):
         card = self._first_card()
         out = [(self.TRAY_STATE, item(self.tray_text(), enabled=False)), (10, SEPARATOR)]
         if card is not None:
-            online = card.state.online is True
-            out += [(self.TRAY_START, item(tr("Nettoyer"), enabled=online)),
-                    (self.TRAY_DOCK, item(tr("Retour à la base"), enabled=online))]
+            from .ui.vacuum import main_look, stop_text
+            online, what = card.state.online is True, card.stop_action()
+            out += [(self.TRAY_START, item(main_look(card.main_action()[0])[0], enabled=online))]
+            if what is not None:
+                out += [(self.TRAY_STOP, item(stop_text(what[0]), enabled=online))]
+            out += [(self.TRAY_DOCK, item(tr("Retour à la base"), enabled=online))]
         out += [(self.TRAY_SHOW, item(tr("Afficher Éole"))), (11, SEPARATOR),
                 (self.TRAY_QUIT, item(tr("Quitter")))]
         return out
@@ -190,8 +197,13 @@ class EoleApp(Adw.Application):
             self.show_window()
         elif i == self.TRAY_QUIT:
             self._quit()
-        elif i in (self.TRAY_START, self.TRAY_DOCK) and card is not None:
-            card.page.command(card, "action", "start" if i == self.TRAY_START else "dock")
+        elif card is not None:
+            if i == self.TRAY_START:
+                card.go_or_pause()
+            elif i == self.TRAY_STOP:
+                card.stop_all()
+            elif i == self.TRAY_DOCK:
+                card.page.command(card, "action", "dock")
 
     def _prefs(self):
         from .ui.preferences import PreferencesWindow

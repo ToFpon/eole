@@ -876,7 +876,7 @@ msgstr "Letzter bekannter Zustand: „{what}“"
 
 #: eole/ui/vacuum.py:326
 msgid "Arrêter"
-msgstr "Anhalten"
+msgstr "Beenden"
 
 #: eole/ui/vacuum.py:326
 msgid "Reprendre"
@@ -1385,3 +1385,48 @@ msgstr "Die Reinigung war unterbrochen worden."
 #: eole/ui/window.py:72
 msgid "Aspirateur repris d'Euryclée"
 msgstr "Saugroboter aus Euryclée übernommen"
+
+msgid "« {0} » nettoie déjà : mettez-le en pause ou arrêtez-le d'abord"
+msgstr "„{0}“ reinigt bereits: zuerst pausieren oder beenden"
+
+msgid "Arrêter le nettoyage"
+msgstr "Reinigung beenden"
+
+msgid "Arrêter le retour à la base"
+msgstr "Rückkehr zur Station abbrechen"
+
+msgid "Arrêter le lavage de la serpillière"
+msgstr "Moppwäsche beenden"
+
+msgid "Arrêter le séchage de la serpillière"
+msgstr "Mopptrocknung beenden"
+
+msgid "Arrêter le vidage du bac"
+msgstr "Entleeren beenden"
+
+msgid "Nettoyage arrêté"
+msgstr "Reinigung beendet"
+
+msgid "Retour à la base arrêté"
+msgstr "Rückkehr zur Station abgebrochen"
+
+msgid "Lavage de la serpillière arrêté"
+msgstr "Moppwäsche beendet"
+
+msgid "Séchage de la serpillière arrêté"
+msgstr "Mopptrocknung beendet"
+
+msgid "Vidage du bac arrêté"
+msgstr "Entleeren beendet"
+
+msgid "Rien à arrêter"
+msgstr "Nichts zu beenden"
+
+msgid "« Reprendre » continue ce nettoyage, « Arrêter » l'abandonne"
+msgstr "„Fortsetzen“ führt diese Reinigung weiter, „Beenden“ bricht sie ab"
+
+msgid "Le nettoyage n'est pas fini"
+msgstr "Die Reinigung ist noch nicht fertig"
+
+msgid "Nettoyage en cours : « Pause » ou « Arrêter » d'abord"
+msgstr "Reinigung läuft: zuerst „Pause“ oder „Beenden“"

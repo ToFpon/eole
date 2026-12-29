@@ -1,6 +1,6 @@
 """Onglet « Aspirateur » : aspirateurs robots Xiaomi en local (backend/vacuum.py, miIO). Présent seulement si
 xiaomi.json en contient (Préférences → Appareils → Aspirateurs Xiaomi). Une carte par aspirateur : état, pile,
-Nettoyer / Arrêter / Retour à la base / Localiser, aspiration, serpillière, station, entretien, nettoyages."""
+Nettoyer (Pause, Reprendre) / Arrêter / Retour à la base / Localiser, aspiration, serpillière, station, entretien, nettoyages."""
 
 from __future__ import annotations
 
@@ -50,6 +50,25 @@ def since(at: float) -> str:
     return text.format(time=time.strftime("%H:%M", then), date=time.strftime("%x", then)) if at else ""
 
 
+def main_look(mode: str) -> tuple[str, str]:
+    """Bouton principal selon l'état (`vacuum.main_action`) : libellé, icône."""
+    return {"pause": (tr("Pause"), "media-playback-pause-symbolic"),
+            "resume": (tr("Reprendre"), "media-playback-start-symbolic")}.get(
+                mode, (tr("Nettoyer"), "media-playback-start-symbolic"))
+
+
+def stop_text(kind: str) -> str:
+    return {"clean": tr("Arrêter le nettoyage"), "return": tr("Arrêter le retour à la base"),
+            "wash": tr("Arrêter le lavage de la serpillière"), "dry": tr("Arrêter le séchage de la serpillière"),
+            "empty": tr("Arrêter le vidage du bac")}[kind]
+
+
+def stopped_text(kind: str) -> str:
+    return {"clean": tr("Nettoyage arrêté"), "return": tr("Retour à la base arrêté"),
+            "wash": tr("Lavage de la serpillière arrêté"), "dry": tr("Séchage de la serpillière arrêté"),
+            "empty": tr("Vidage du bac arrêté")}[kind]
+
+
 def dots(*parts) -> str:
     return " · ".join(p for p in parts if p)
 
@@ -77,6 +96,7 @@ class VacuumCard(Gtk.Box):
         self._quiet = False
         self.state = vb.VacuumState()
         self.follow = follow.Follow(self.spec)   # nettoyage fini, ou arrêté en route ?
+        self.stopping = ""                       # ce qu'« Arrêter » vient de demander (`stop_text`)
 
         # en-tête : image au-dessus du nom (une colonne), à côté du nom (deux colonnes : la carte remonte)
         self.head = head = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, halign=Gtk.Align.CENTER)
@@ -97,15 +117,17 @@ class VacuumCard(Gtk.Box):
         self.buttons = {}
         for name_, label, icon, classes in (
                 ("start", tr("Nettoyer"), "media-playback-start-symbolic", ["suggested-action"]),
-                ("stop", tr("Pause"), "media-playback-pause-symbolic", []),
+                ("stop", tr("Arrêter"), "media-playback-stop-symbolic", []),
                 ("dock", tr("Retour à la base"), "go-home-symbolic", []),
                 ("locate", tr("Localiser"), "find-location-symbolic", [])):
             b = Gtk.Button(css_classes=["pill"] + classes)
             box = Gtk.Box(spacing=6, halign=Gtk.Align.CENTER)
-            box.append(Gtk.Image(icon_name=icon))
-            box.append(Gtk.Label(label=label))
+            b.image, b.text = Gtk.Image(icon_name=icon), Gtk.Label(label=label)
+            box.append(b.image)
+            box.append(b.text)
             b.set_child(box)
-            b.connect("clicked", lambda b, n=name_: self.page.command(self, "action", n))
+            b.connect("clicked", lambda b, do={"start": self.go_or_pause, "stop": self.stop_all}.get(
+                name_, lambda n=name_: self.page.command(self, "action", n)): do())
             buttons.append(b)
             self.buttons[name_] = b
         self.main.append(buttons)
@@ -255,6 +277,43 @@ class VacuumCard(Gtk.Box):
         self.page.command(self, "set", ("volume", int(round(self.volume.get_value()))))
         return False
 
+    # ------------------------------------------------ pause ou arrêt (demande de Tof : « subtil mais important »)
+    def main_action(self) -> tuple[str, str]:
+        return vb.main_action(self.spec, self.state.values, self.follow.returning)
+
+    def stop_action(self):
+        return vb.stop_action(self.spec, self.state.values, self.follow.returning)
+
+    def go_or_pause(self):
+        """Nettoyer, mettre en pause ou reprendre, selon ce qu'il fait."""
+        self.page.command(self, "action", self.main_action()[1])
+
+    def stop_all(self):
+        """Abandonne ce qu'il fait : « Reprendre » ne le proposera plus."""
+        what = self.stop_action()
+        if what is not None:
+            self.stopping = what[0]
+            self.page.command(self, "action", what[1])
+
+    def _sync_buttons(self, online: bool):
+        for b in self.buttons.values():
+            b.set_sensitive(online)
+        label, icon = main_look(self.main_action()[0])
+        self.buttons["start"].text.set_label(label)
+        self.buttons["start"].image.set_from_icon_name(icon)
+        what = self.stop_action()
+        self.buttons["stop"].set_sensitive(online and what is not None)
+        self.buttons["stop"].set_tooltip_text(stop_text(what[0]) if what else tr("Rien à arrêter"))
+
+    def progress_text(self) -> str:
+        """Où en est le nettoyage, quand le titre ne le dit pas : en pause, ou à finir après un passage à la base."""
+        v = self.state.values
+        if v.get("status") in self.spec["paused"] and self.main_action()[1] == "start":
+            return tr("« Reprendre » continue ce nettoyage, « Arrêter » l'abandonne")
+        if v.get("status") not in self.spec["cleaning"] and follow.pending(self.spec, v):
+            return tr("Le nettoyage n'est pas fini")
+        return ""
+
     # ------------------------------------------------ que fait-il ?
     def headline(self) -> str:
         """En quelques mots ; la panne tant qu'il attend de l'aide, même s'il l'a oubliée en se mettant en attente."""
@@ -284,7 +343,7 @@ class VacuumCard(Gtk.Box):
         """L'état, sous le nom. Refait aussi quand la carte dit dans quelle pièce il est."""
         v, trouble, online = self.state.values, self.follow.trouble, self.state.online is not False
         battery = tr("Batterie {pct} %").format(pct=v["battery"]) if isinstance(v.get("battery"), int) else ""
-        lines = [battery] if online else [
+        lines = [battery, self.progress_text()] if online else [
             tr("Le token est refusé : récupérez-le de nouveau") if self.state.error == "token"
             else tr("Vérifiez qu'il est allumé et que son adresse ({ip}) n'a pas changé").format(ip=self.config.ip)]
         if trouble is not None:                  # injoignable : sa batterie s'est peut-être vidée là où il était resté
@@ -318,13 +377,14 @@ class VacuumCard(Gtk.Box):
             (self.art.add_css_class if state.online is False else self.art.remove_css_class)("offline")
             self.show_state()
             online = state.online is True
-            for b in self.buttons.values():
-                b.set_sensitive(online)
+            self._sync_buttons(online)
             for name_, b in self.station.items():
                 b.set_sensitive(online)
                 mode = vb.station_button(self.spec, name_, v.get("status"))
-                b.set_label({"stop": tr("Arrêter"), "resume": tr("Reprendre")}.get(mode, tr("Lancer")))
-                if mode == "stop":
+                pause = mode == "stop" and self.spec["station"][name_][2]         # le lavage se met en pause
+                b.set_label(tr("Pause") if pause else
+                            {"stop": tr("Arrêter"), "resume": tr("Reprendre")}.get(mode, tr("Lancer")))
+                if mode == "stop" and not pause:
                     b.add_css_class("destructive-action")
                 else:
                     b.remove_css_class("destructive-action")
@@ -425,16 +485,25 @@ class VacuumPage(Gtk.ScrolledWindow):
             event = card.follow.feed(state.values, time.time()) if state.online else ""
             card.update(state)
             card.map_section.job_over(event)
+            if state.online:
+                card.map_section.opened()
             self.win.vacuum_changed(card, event)         # icône de la barre, notifications
 
     def _done(self, vac_id, name, ok, err):
         def show():
             card = self.cards.get(vac_id)
+            stopping = card.stopping if card is not None else ""
+            if card is not None and name in ("end", "stop", "stop_dry"):
+                card.stopping = ""
             if card is not None and not ok:
+                if name in ("end", "dock"):
+                    card.follow.go()                     # il continue
                 text = (tr("« {name} » a refusé la commande") if err in ("", "device")
                         else tr("« {name} » n'a pas répondu à la commande"))
                 toast(card, text.format(name=shown(card.config.name)))
                 card.update(card.state)                  # remet les réglages comme avant
+            elif card is not None and stopping and not card.stopping:
+                toast(card, stopped_text(stopping))
             elif card is not None and name == "rooms":
                 toast(card, tr("Nettoyage des pièces lancé"))
             elif card is not None and name == "zones":
@@ -452,6 +521,10 @@ class VacuumPage(Gtk.ScrolledWindow):
         link = self.links.get(card.config.id)
         if link is None:
             return
+        if kind in ("rooms", "zones") or arg == "start":
+            card.follow.go()
+        elif kind == "action" and arg in ("end", "dock"):
+            card.follow.halt(card.state.values)
         if kind == "action":
             link.action(arg)
         elif kind == "rooms":
@@ -464,6 +537,13 @@ class VacuumPage(Gtk.ScrolledWindow):
             link.edit_map(*arg)
         else:
             link.set(*arg)
+
+    def shown_again(self):
+        """Fenêtre rouverte (Éole était en arrière-plan) : comme au lancement, tout est relu."""
+        for vac_id, card in self.cards.items():
+            card.map_section.opened(again=True)
+            if vac_id in self.links:
+                self.links[vac_id].refresh()
 
     def card(self, vac_id: str) -> Optional[VacuumCard]:
         return self.cards.get(vac_id)

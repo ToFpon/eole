@@ -34,7 +34,7 @@ class FakeVacuum:
             (2, 1): 6, (2, 2): 0, (2, 3): 1, (3, 1): 87, (3, 2): 1,
             (4, 2): 42, (4, 3): 3550, (4, 5): 2, (4, 6): 1, (4, 27): 0,
             (9, 2): 71, (10, 2): 54, (11, 1): 88, (18, 1): 12, (7, 1): 60,
-            (12, 2): 6120, (12, 3): 97, (12, 4): 812000,
+            (4, 7): 0, (12, 2): 6120, (12, 3): 97, (12, 4): 812000,
         }
         self._stop = False
         threading.Thread(target=self._serve, daemon=True).start()
@@ -43,8 +43,12 @@ class FakeVacuum:
         self._stop = True
         self.sock.close()
 
-    def at(self, status: int, fault: int = 0, away=None):
-        """Dans cet état ; en charge ou non selon l'état, sauf si `away` le dit (« en attente », lui, ne le dit pas)."""
+    def at(self, status: int, fault: int = 0, away=None, task=None):
+        """Dans cet état ; en charge ou non selon l'état, sauf si `away` le dit (« en attente », lui, ne le dit pas).
+        `task` : tâche (4.7) ; sinon un nettoyage la commence, le retour à la base la finit, le reste n'y touche pas."""
+        if task is None:
+            task = 0 if status in (5, 6, 8, 13) else self.props[(4, 7)] or (1 if status in (1, 7, 12) else 0)
+        self.props[(4, 7)] = task
         if away is None:
             away = status in (1, 7, 10, 11, 12, 23) or status in (2, 3, 4) and self.props[(3, 2)] == 2
         self.props.update({(2, 1): status, (2, 2): fault, (3, 2): 5 if status == 5 else 2 if away else 1})
@@ -106,6 +110,9 @@ class FakeVacuum:
             elif key == (4, 1):                  # start-clean (pièces : statut 18 + JSON « selects »)
                 self.rooms = params["in"]
                 self.props[(2, 1)] = 1
+                self.props[(4, 7)] = 3 if params["in"][0]["value"] == 18 else 2
+            elif key == (4, 2):                  # stop-clean : tâche abandonnée, il reste où il est
+                self.at(2 if self.props[(3, 2)] == 2 else 6, task=0)
             elif key == (6, 2):                  # update-map (réglages par pièce)
                 self.map_updates.append(params["in"])
             elif key == (3, 1):                  # start-charge
