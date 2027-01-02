@@ -28,7 +28,7 @@ Website: https://tofmicro.pages-perso.free.fr/Eole/
 > [Xiaomi Cloud Tokens Extractor](https://github.com/PiotrMachowski/Xiaomi-cloud-tokens-extractor), then paste its
 > output in Éole — name, address, token and model are filled in.
 
-Ubuntu 24.04 / 26.04, Zorin OS 18, Linux Mint 22:
+Ubuntu 24.04 / 26.04 / 26.10, Zorin OS 18, Linux Mint 22:
 
 ```sh
 sudo add-apt-repository ppa:nourpon/eole
@@ -91,7 +91,7 @@ leurs propriétaires : [ouvrez une demande](https://github.com/ToFpon/Eole/issue
 > [Xiaomi Cloud Tokens Extractor](https://github.com/PiotrMachowski/Xiaomi-cloud-tokens-extractor), puis collez sa
 > sortie dans Éole — nom, adresse, token et modèle sont remplis tout seuls.
 
-Ubuntu 24.04 / 26.04, Zorin OS 18, Linux Mint 22 :
+Ubuntu 24.04 / 26.04 / 26.10, Zorin OS 18, Linux Mint 22 :
 
 ```sh
 sudo add-apt-repository ppa:nourpon/eole

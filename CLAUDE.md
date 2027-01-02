@@ -253,7 +253,7 @@ editeur).
 ## Publication (comme Moly)
 
 Paquet, commande et module : `eole` (nom libre chez Debian et Ubuntu, vérifié le 09/12/2026). PPA `ppa:nourpon/eole`
-(créé par Tof) : `tools/ppa.sh` chez Tof (noble puis resolute, garde-fou « à » en fin de ligne du changelog, puis le
+(créé par Tof) : `tools/ppa.sh` chez Tof (noble, resolute, stonking, garde-fou « à » en fin de ligne du changelog, puis le
 site par `tools/site.sh`, dossier Eole des pages perso Free). Nouvelle version : version dans `eole/__init__.py`,
 `debian/eole.1`, `<release>` de la fiche AppStream, entrée de `debian/changelog` (« X~noble1 », date RÉELLE —
 `date -R`), commit « Version X » sur main : `.github/workflows/release-deb.yml` publie le .deb. Depends :
